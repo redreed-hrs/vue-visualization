@@ -1,56 +1,101 @@
+/* ============================================================
+   木览青数 · 视觉基础层
+   取意：宣纸、松烟墨、朱砂印、青绿山水。
+   顶栏用墨绿压住画面，卡片为宣纸质感 + 云纹角饰。
+   ============================================================ */
 :root {
-  --text: #4a3729;
-  --text-h: #2c1f15;
-  --bg: #f5efdf;
-  --border: #c8aa7a;
-  --code-bg: #e8dccc;
-  --accent: #b87c4f;
-  --accent-bg: rgba(184, 124, 79, 0.1);
-  --accent-border: #b87c4f;
-  --social-bg: rgba(200, 170, 122, 0.3);
-  --shadow: rgba(60, 40, 20, 0.2) 0 10px 20px -5px;
-  --sans: '宋体', 'SimSun', 'Georgia', 'Times New Roman', serif;
-  --heading: '宋体', 'SimSun', 'Georgia', serif;
-  --mono: 'Courier New', monospace;
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.5px;
+  --paper: #efe5cf;
+  --paper-2: #e6d9bf;
+  --card: #fbf6e9;
+  --card-2: #f6efdd;
+  --ink: #2b2118;
+  --ink-2: #4d3d2b;
+  --ink-3: #6b5740;
+  --muted: #8d7a5f;
+  --line: #d8c4a0;
+  --line-soft: #e9dcc2;
+  --seal: #a2432b;
+  --seal-dark: #7f2f1d;
+  --seal-soft: rgba(162, 67, 43, 0.09);
+  --gold: #b0894a;
+  --gold-soft: #d9bd85;
+  --ink-green: #25362f;
+  --ink-green-2: #1b2823;
+  --radius: 2px;
+  --shadow: 0 14px 34px -28px rgba(43, 33, 24, 0.65);
+  --sans: "Inter", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--paper);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
   color-scheme: light;
-  color: var(--text);
-  background: #e2d5bc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
 }
 
 body {
   margin: 0;
-  background: #d9cbab;
-  background-image: radial-gradient(circle at 25% 40%, rgba(180, 140, 100, 0.08) 2%, transparent 2.5%);
-  background-size: 28px 28px;
+  background-color: var(--paper);
+  /* 宣纸颗粒 + 远山 */
+  background-image:
+    radial-gradient(circle at 16% 8%, rgba(255, 255, 255, 0.55) 0, transparent 40%),
+    radial-gradient(circle at 84% 92%, rgba(176, 137, 74, 0.12) 0, transparent 46%),
+    repeating-linear-gradient(92deg, rgba(120, 96, 64, 0.035) 0 1px, transparent 1px 3px),
+    url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 420' preserveAspectRatio='none'%3E%3Cpath d='M0 360 L150 250 L250 300 L380 170 L500 268 L640 205 L780 292 L920 220 L1060 300 L1200 232 L1330 306 L1460 246 L1600 300 L1600 420 L0 420 Z' fill='%236d5a41' opacity='.10'/%3E%3Cpath d='M0 392 L180 320 L320 366 L470 280 L620 360 L760 310 L900 372 L1050 318 L1200 376 L1350 320 L1500 372 L1600 340 L1600 420 L0 420 Z' fill='%23453627' opacity='.08'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center top, center bottom, center, center bottom;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 42vh;
 }
 
 #app {
   max-width: 100%;
-  margin: 0 auto;
-  min-height: 100svh;
-  background: transparent;
+  min-height: 100%;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin: 0;
+}
+
+button {
+  font-family: inherit;
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #e8dccc;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb {
-  background: #b87c4f;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #9b623b;
+  width: 6px;
+  height: 6px;
 }
 
-h1, h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(141, 122, 95, 0.5);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(141, 122, 95, 0.75);
+}
+
+::selection {
+  background: rgba(162, 67, 43, 0.18);
 }

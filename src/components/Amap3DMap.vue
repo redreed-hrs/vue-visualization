@@ -1,139 +1,151 @@
 <template>
-  <div class="map-3d-container" :class="{ compact: compact, expanded: expanded }">
-    <div ref="chartContainer" class="chart-container"></div>
+  <div class="map-shell" :class="{ compact, expanded, 'is-cluster': clusterMode }">
+    <div ref="chartContainer" class="chart-canvas"></div>
 
-    <!-- 顶部切换器（仅放大模式显示，聚类时右移） -->
-    <div v-if="expanded" class="view-switcher" :class="{ 'switcher-right': clusterMode }">
-      <div class="switcher-inner">
-        <button :class="['switcher-btn', { active: !clusterMode }]" @click="setViewMode('dynasty')">
-          朝代视图
+    <!-- 朝代轴 -->
+    <div v-if="!clusterMode" class="era-strip">
+      <button
+        v-for="(label, idx) in periodLabels"
+        :key="label"
+        type="button"
+        :class="['era-chip', { active: selectedCode === idx }]"
+        @click="selectPeriod(idx)"
+      >{{ label }}</button>
+    </div>
+
+    <!-- 视图切换 / 重置 / 分省统计 -->
+    <div class="map-tools">
+      <button
+        v-if="expanded && !clusterMode"
+        class="tool-text"
+        :class="{ active: provincePanelVisible }"
+        title="按省份查看当前朝代遗产点"
+        @click="toggleProvincePanel"
+      >分省</button>
+      <div class="segmented">
+        <button :class="['seg-btn', { active: !clusterMode }]" @click="setViewMode('dynasty')">朝代</button>
+        <button :class="['seg-btn', { active: clusterMode }]" @click="setViewMode('cluster')">聚类</button>
+      </div>
+      <button class="tool-icon" title="重置视角" @click="resetView">⟲</button>
+    </div>
+
+    <!-- 聚类图例：放大视图 -->
+    <aside v-if="clusterMode && expanded" class="cluster-panel">
+      <header class="cp-head">
+        <span>聚类图例</span>
+        <span class="cp-k">{{ clusterNames.length > 1 ? clusterNames.length - 1 : 0 }} 簇</span>
+      </header>
+      <div class="cp-list">
+        <div v-for="(color, name) in clusterColorMap" :key="name" class="cp-item">
+          <i :style="{ backgroundColor: color }"></i>
+          <span :title="name">{{ name }}</span>
+        </div>
+      </div>
+      <div class="cp-metrics">
+        <span v-for="metric in reportMetrics" :key="metric.label">
+          {{ metric.label }}<b>{{ metric.value }}</b>
+        </span>
+      </div>
+      <div class="cp-weights">
+        <span v-for="feature in topFeatureWeights" :key="feature.name">
+          {{ feature.name }} {{ (feature.weight * 100).toFixed(0) }}%
+        </span>
+      </div>
+      <div class="cp-foot">
+        <select v-model="selectedEvolutionCluster" @change="onClusterChange">
+          <option v-for="name in clusterNames" :key="name" :value="name">
+            {{ name === '__ALL__' ? '全部聚类' : name }}
+          </option>
+        </select>
+        <button class="cp-evo" @click="showEvolutionModal = true">时空演化 →</button>
+      </div>
+    </aside>
+
+    <!-- 聚类图例：卡片模式 -->
+    <div v-if="clusterMode && compact" class="legend-strip">
+      <button class="ls-arrow" type="button" title="上一组" @click.stop="legendPrev">‹</button>
+      <span v-for="[name, color] in visibleLegend" :key="name" class="ls-item">
+        <i :style="{ backgroundColor: color }"></i>{{ shortCluster(name) }}
+      </span>
+      <button class="ls-arrow" type="button" title="下一组" @click.stop="legendNext">›</button>
+    </div>
+
+    <!-- 审图号：左下角 -->
+    <div class="map-attribution">审图号 GS(2019)1822号</div>
+
+    <!-- 省份统计 -->
+    <div v-if="provinceTipVisible" class="map-tip" :style="provinceTipStyle">
+      <div class="tip-head">{{ provinceTipData.name }}</div>
+      <div class="tip-row"><span>{{ clusterMode ? '文保总数' : currentPeriodLabel }}</span><b>{{ provinceTipData.count }}</b></div>
+      <button class="tip-close" @click.stop="provinceTipVisible = false">✕</button>
+    </div>
+
+    <!-- 遗产点详情 -->
+    <div v-if="heritageTipVisible" class="map-tip" :style="heritageTipStyle">
+      <div class="tip-head">{{ heritageTipData.name }}</div>
+      <div class="tip-row"><span>时代</span><b>{{ heritageTipData.period }}</b></div>
+      <div class="tip-row"><span>省级政区</span><b>{{ heritageTipData.province }}</b></div>
+      <div v-if="heritageTipData.clusterName" class="tip-row">
+        <span>所属聚类</span><b>{{ heritageTipData.clusterName }}</b>
+      </div>
+      <button class="tip-close" @click.stop="heritageTipVisible = false">✕</button>
+    </div>
+
+    <!-- 分省统计（当前朝代） -->
+    <aside v-if="provincePanelVisible && !clusterMode && expanded" class="province-panel">
+      <header class="pp-head">
+        <span>{{ currentPeriodLabel }} · 分省</span>
+        <b>{{ provinceTotal }} 处</b>
+      </header>
+      <button type="button" class="pp-all" :class="{ active: !selectedProvince }" @click="selectProvince('')">全部省份</button>
+      <div class="pp-list">
+        <button
+          v-for="item in provinceStats"
+          :key="item.name"
+          type="button"
+          class="pp-item"
+          :class="{ active: selectedProvince === item.name }"
+          @click="selectProvince(item.name)"
+        >
+          <span class="pp-name" :title="item.name">{{ item.short }}</span>
+          <span class="pp-bar"><i :style="{ width: item.percent + '%' }"></i></span>
+          <span class="pp-count">{{ item.count }}</span>
         </button>
-        <button :class="['switcher-btn', { active: clusterMode }]" @click="setViewMode('cluster')">
-          聚类视图
-        </button>
-        <div class="switcher-slider" :style="sliderStyle"></div>
       </div>
-    </div>
+      <p class="pp-note">点击省份高亮该省遗产点</p>
+    </aside>
 
-    <!-- 左侧朝代按钮列 -->
-    <div v-if="!clusterMode" class="period-left">
-      <button v-for="(label, idx) in leftPeriodLabels" :key="idx"
-        :class="['period-btn', { active: selectedCode === idx }]" @click="selectPeriod(idx)">
-        {{ label }}
-      </button>
-    </div>
-
-    <!-- 右侧朝代按钮列 -->
-    <div v-if="!clusterMode" class="period-right">
-      <button v-for="(label, idx) in rightPeriodLabels" :key="idx + 11"
-        :class="['period-btn', { active: selectedCode === idx + 11 }]" @click="selectPeriod(idx + 11)">
-        {{ label }}
-      </button>
-    </div>
-
-    <!-- 紧凑模式下的聚类切换按钮 -->
-    <button v-if="!expanded" class="cluster-mode-btn" :class="{ active: clusterMode }" @click="toggleClusterMode">
-      <span class="cluster-icon">◉</span>
-      <span v-if="!compact">{{ clusterMode ? '朝代视图' : '聚类视图' }}</span>
-    </button>
-
-    <!-- 重置视角按钮 -->
-    <button class="reset-view-btn" @click="resetView">
-      <span class="reset-icon">⟲</span>
-      <span v-if="!compact">重置视角</span>
-    </button>
-
-    <!-- ========= 聚类图例 ========= -->
-    <template v-if="clusterMode">
-      <!-- 紧凑模式：点击整个图例框即可收起 -->
-      <div v-if="compact" class="cluster-legend-compact" :class="{ folded: compactLegendFolded }">
-        <transition name="legend-fold" mode="out-in">
-          <div v-if="!compactLegendFolded" key="legend" class="legend-fold-content" @click="compactLegendFolded = true" title="点击收起图例">
-            <div class="legend-items-grid">
-              <div v-for="(color, name) in clusterColorMap" :key="name" class="legend-item">
-                <span class="legend-color-box" :style="{ backgroundColor: color }"></span>
-                <span class="legend-text">{{ name }}</span>
-              </div>
+    <!-- 时空演化 -->
+    <Teleport to="body">
+      <div v-if="showEvolutionModal" class="evo-mask" @click.self="showEvolutionModal = false">
+        <div class="evo-modal">
+          <header class="evo-head">
+            <div class="evo-title">时空演化分析<span>逐朝代加权 K-Means++ · β = 3</span></div>
+            <button class="icon-btn" title="关闭" @click="showEvolutionModal = false">✕</button>
+          </header>
+          <div class="evo-body">
+            <div class="evo-meta">
+              <span v-if="evolution">{{ evolution.dynasties?.length || 0 }} 个朝代 · 目标 k = {{ evolution.k }} · {{ evolution.totalSites }} 处样本</span>
+              <span v-if="evolutionLoading" class="evo-loading">演化链计算中…</span>
             </div>
-          </div>
-          <div v-else key="icon" class="legend-fold-icon-only" @click="compactLegendFolded = false">
-            <img :src="copperCoinIcon" alt="展开图例" class="coin-icon-standalone" />
-          </div>
-        </transition>
-      </div>
-
-      <!-- 放大模式：原样保留（含演化分析按钮） -->
-      <transition name="legend-fade" v-else>
-        <div v-if="!legendCollapsed" class="cluster-legend-expanded">
-          <button class="legend-collapse-btn" @click="legendCollapsed = true" title="收起图例">
-            <span>▲</span>
-          </button>
-          <div class="legend-items-row">
-            <div v-for="(color, name) in clusterColorMap" :key="name" class="legend-item">
-              <span class="legend-color-box" :style="{ backgroundColor: color }"></span>
-              <span class="legend-text">{{ name }}</span>
+            <div ref="evolutionChartRef" class="evo-chart"></div>
+            <div v-if="evolution?.insights?.length" class="evo-insights">
+              <p v-for="(insight, index) in evolution.insights" :key="index">{{ insight }}</p>
             </div>
-          </div>
-          <div class="legend-controls-row">
-            <div class="cluster-selector-inline">
-              <span>当前聚类：</span>
-              <select v-model="selectedEvolutionCluster" @change="onClusterChange">
-                <option v-for="name in clusterNames" :key="name" :value="name">
-                  {{ name === '__ALL__' ? '全部聚类' : name }}
-                </option>
-              </select>
+            <div v-if="evolutionChains.length" class="evo-chains">
+              <article v-for="chain in evolutionChains" :key="chain.clusterId" class="evo-chain">
+                <div class="chain-main">
+                  <span class="chain-name" :title="chain.clusterName">{{ chain.clusterName }}</span>
+                  <span class="chain-meta">{{ chain.span }} · {{ chain.totalSites }} 处 · 迁移 {{ Math.round(chain.migrationKm) }} km</span>
+                </div>
+                <span class="chain-trend" :class="trendClass(chain.trend)">{{ chain.trend }}</span>
+              </article>
             </div>
-            <button class="trend-btn-expanded" @click="showEvolutionModal = true">
-              <img src="./images/ico/分析.png" alt="演化分析" class="trend-icon" />
-            </button>
+            <p class="evo-note">按起始时代归档 · 逐朝代聚类后以质心距离（≤ 700 km）匹配演化链</p>
           </div>
         </div>
-        <button v-else class="legend-collapsed-btn" @click="legendCollapsed = false" title="展开图例">
-          <span class="collapsed-icon">◉</span>
-          <span class="collapsed-text">聚类</span>
-        </button>
-      </transition>
-    </template>
-
-    <!-- 演化分析模态框 -->
-    <div v-if="showEvolutionModal" class="evolution-modal" @click.self="showEvolutionModal = false">
-      <div class="evolution-modal-content">
-        <div class="evolution-header">
-          <span>时空演化分析（各聚类数量随朝代变化）</span>
-          <span class="close" @click="showEvolutionModal = false">✕</span>
-        </div>
-        <div class="evolution-body">
-          <div ref="evolutionChartRef" class="evolution-chart"></div>
-          <div class="data-note">堆叠面积图 - 展示每个聚类在不同朝代的文保点数量</div>
-        </div>
       </div>
-    </div>
-
-    <!-- 审图号 -->
-    <div class="map-attribution">GS(2019)1822号</div>
-
-    <!-- 省份统计浮层 -->
-    <div v-if="provinceTipVisible" class="province-tip" :style="provinceTipStyle">
-      <div class="tip-header">{{ provinceTipData.name }}</div>
-      <div class="tip-content">
-        <span class="tip-label">{{ clusterMode ? '聚类模式 - 文保总数' : currentPeriodLabel + ' - 文保数量' }}</span>
-        <span class="tip-value">{{ provinceTipData.count }}</span>
-      </div>
-      <div class="tip-close" @click.stop="provinceTipVisible = false">✕</div>
-    </div>
-
-    <!-- 文物详情浮层 -->
-    <div v-if="heritageTipVisible" class="heritage-tip" :style="heritageTipStyle">
-      <div class="tip-header">{{ heritageTipData.name }}</div>
-      <div class="tip-content">
-        <div><span class="tip-label">朝代</span> {{ heritageTipData.period }}</div>
-        <div><span class="tip-label">省份</span> {{ heritageTipData.province }}</div>
-        <div v-if="clusterMode && heritageTipData.clusterName">
-          <span class="tip-label">聚类</span> {{ heritageTipData.clusterName }}
-        </div>
-      </div>
-      <div class="tip-close" @click.stop="heritageTipVisible = false">✕</div>
-    </div>
+    </Teleport>
   </div>
 </template>
 
@@ -142,539 +154,609 @@ import { ref, onMounted, onBeforeUnmount, computed, nextTick, watch } from 'vue'
 import * as echarts from 'echarts'
 import 'echarts-gl'
 import chinaJson from './js/china.json'
-import buildingIcon from './images/ico/建筑.png'
-import timeIcon from './images/ico/时间周期.png'
-import locationIcon from './images/ico/定位.png'
-import copperCoinIcon from './images/ico/古风物件，中国风，铜钱，圆形方孔钱2.png'
+import { fetchByPeriod, fetchClusteringReport, fetchEnhancedClusters, fetchEvolution } from '../api'
 
 const props = defineProps({
-  apiBaseUrl: { type: String, default: '/api' },
   compact: { type: Boolean, default: false },
   expanded: { type: Boolean, default: false }
 })
 
+/* ---------------- 常量 ---------------- */
+const CLUSTER_K = 16
+const EVOLUTION_K = 4
+const MAX_DISPLAY_POINTS = 450
+const PERIODS = [
+  '旧石器时代', '新石器时代', '夏', '商', '西周', '战国', '秦', '汉',
+  '三国', '晋', '南北朝', '隋', '唐', '五代', '宋', '辽', '金', '元', '明', '清'
+]
+const CLUSTER_PALETTE = [
+  '#8C6239', '#4E6E5D', '#9C4A32', '#5A6B7B', '#B0894E', '#6E5A73',
+  '#7A7B4F', '#A65E4A', '#3F5E63', '#8E6E8A', '#9B7B5A', '#556B4F',
+  '#7C5B4E', '#5F7285', '#A87443', '#4F5F55', '#8A5B63', '#6B6A4A'
+]
+
+/* ---------------- 状态 ---------------- */
 const chartContainer = ref(null)
 let chart = null
 let isChartInitialized = false
 let resizeObserver = null
 
+const periodLabels = PERIODS
 const selectedCode = ref(18)
 const clusterMode = ref(false)
 const loading = ref(false)
 let cachedClusterPoints = null
-let cachedEvolutionData = null
 
-const periodLabels = [
-  '旧石器时代', '新石器时代', '夏', '商', '西周', '战国', '秦', '汉',
-  '三国', '晋', '南北朝', '隋', '唐', '五代', '宋', '辽', '金', '元', '明', '清'
-]
-const leftPeriodLabels = periodLabels.slice(0, 11)
-const rightPeriodLabels = periodLabels.slice(11)
-const currentPeriodLabel = computed(() => periodLabels[selectedCode.value] || '明代')
-
-const INIT_VIEW = { distance: 90, alpha: 30, beta: 15 }
-let lastDistance = ref(INIT_VIEW.distance)
+const INIT_VIEW = computed(() => (
+  props.expanded
+    ? { distance: clusterMode.value ? 84 : 78, alpha: 22, beta: 10 }
+    : { distance: 80, alpha: 22, beta: 10 }
+))
+let lastDistance = ref(INIT_VIEW.value.distance)
 
 const currentPointsData = ref([])
-
-const provinceTipVisible = ref(false)
-const provinceTipData = ref({ name: '', count: 0 })
-const provinceTipStyle = ref({ left: '0px', top: '0px' })
+const fullPointsData = ref([])
+const provincePanelVisible = ref(false)
+const selectedProvince = ref('')
 const heritageTipVisible = ref(false)
 const heritageTipData = ref({ name: '', period: '', province: '', clusterName: '' })
 const heritageTipStyle = ref({ left: '0px', top: '0px' })
+const provinceTipVisible = ref(false)
+const provinceTipData = ref({ name: '', count: 0 })
+const provinceTipStyle = ref({ left: '0px', top: '0px' })
 
-const showEvolutionModal = ref(false)
-const evolutionChartRef = ref(null)
-let evolutionChart = null
-const selectedEvolutionCluster = ref('__ALL__')
 const clusterNames = ref([])
 const clusterColorMap = ref({})
-const getClusterColor = (clusterName) => clusterColorMap.value[clusterName] || '#888888'
+const selectedEvolutionCluster = ref('__ALL__')
+const getClusterColor = (name) => clusterColorMap.value[name] || '#9a8f80'
+const shortCluster = (name) => name.replace(/-/g, '·')
+const legendItems = computed(() => Object.entries(clusterColorMap.value))
+const LEGEND_WINDOW = 8
+const legendStart = ref(0)
+const visibleLegend = computed(() => {
+  const items = legendItems.value
+  if (!items.length) return []
+  return Array.from({ length: Math.min(LEGEND_WINDOW, items.length) }, (_, i) => items[(legendStart.value + i) % items.length])
+})
+const legendPrev = () => { legendStart.value = (legendStart.value - 2 + legendItems.value.length) % legendItems.value.length }
+const legendNext = () => { legendStart.value = (legendStart.value + 2) % legendItems.value.length }
 
-const legendCollapsed = ref(false)
-const compactLegendFolded = ref(false)
+const clusterReport = ref(null)
+const evolution = ref(null)
+const evolutionLoading = ref(false)
+const reportLoading = ref(false)
 
-const provinceNameMap = new Map([
-  ['北京市', '北京'], ['天津市', '天津'], ['上海市', '上海'], ['重庆市', '重庆'],
-  ['河北省', '河北'], ['山西省', '山西'], ['辽宁省', '辽宁'], ['吉林省', '吉林'],
-  ['黑龙江省', '黑龙江'], ['江苏省', '江苏'], ['浙江省', '浙江'], ['安徽省', '安徽'],
-  ['福建省', '福建'], ['江西省', '江西'], ['山东省', '山东'], ['河南省', '河南'],
-  ['湖北省', '湖北'], ['湖南省', '湖南'], ['广东省', '广东'], ['海南省', '海南'],
-  ['四川省', '四川'], ['贵州省', '贵州'], ['云南省', '云南'], ['陕西省', '陕西'],
-  ['甘肃省', '甘肃'], ['青海省', '青海'], ['台湾省', '台湾'],
-  ['内蒙古自治区', '内蒙古'], ['广西壮族自治区', '广西'], ['西藏自治区', '西藏'],
-  ['宁夏回族自治区', '宁夏'], ['新疆维吾尔自治区', '新疆'],
-  ['香港特别行政区', '香港'], ['澳门特别行政区', '澳门']
-])
+const currentPeriodLabel = computed(() => periodLabels[selectedCode.value] || '明')
 
-if (!echarts.getMap('china')) {
-  try {
-    echarts.registerMap('china', chinaJson)
-  } catch (err) {
-    console.error('地图注册失败', err)
+/* ---------------- 分省统计 ---------------- */
+const shortProvince = (name) => name
+  .replace(/维吾尔自治区$/, '')
+  .replace(/壮族自治区$/, '')
+  .replace(/回族自治区$/, '')
+  .replace(/特别行政区$/, '')
+  .replace(/自治区$/, '')
+  .replace(/[省市]$/, '')
+
+const provinceStats = computed(() => {
+  const groups = new Map()
+  for (const point of fullPointsData.value) {
+    const name = point.province || '未知政区'
+    groups.set(name, (groups.get(name) || 0) + 1)
+  }
+  const list = [...groups.entries()]
+    .map(([name, count]) => ({ name, count, short: shortProvince(name) }))
+    .sort((a, b) => b.count - a.count)
+  const max = list[0]?.count || 1
+  return list.map((item) => ({ ...item, percent: Math.max(3, (item.count / max) * 100) }))
+})
+const provinceTotal = computed(() => provinceStats.value.reduce((sum, item) => sum + item.count, 0))
+
+const toggleProvincePanel = () => {
+  provincePanelVisible.value = !provincePanelVisible.value
+  if (!provincePanelVisible.value && selectedProvince.value) {
+    selectedProvince.value = ''
+    applyProvinceHighlight()
   }
 }
 
-const MAX_DISPLAY_POINTS = 600
+const selectProvince = (name) => {
+  selectedProvince.value = selectedProvince.value === name ? '' : name
+  applyProvinceHighlight()
+}
+
+const showHeritageTip = (data, event) => {
+  heritageTipData.value = {
+    name: data.name || '未命名遗产',
+    period: data.period || '年代未知',
+    province: data.province || '未知政区',
+    clusterName: data.clusterName || ''
+  }
+  heritageTipStyle.value = event
+    ? { left: `${event.clientX + 14}px`, top: `${event.clientY - 30}px` }
+    : { left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }
+  heritageTipVisible.value = true
+  setTimeout(() => { heritageTipVisible.value = false }, 5000)
+}
+
+const showProvinceTip = (name, event) => {
+  const count = fullPointsData.value.filter((p) => String(p.province || '').includes(name)).length
+  provinceTipData.value = { name, count }
+  provinceTipStyle.value = event
+    ? { left: `${event.clientX + 14}px`, top: `${event.clientY - 30}px` }
+    : { left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }
+  provinceTipVisible.value = true
+  setTimeout(() => { provinceTipVisible.value = false }, 5000)
+}
+
+const applyProvinceHighlight = () => {
+  if (!chart || chart.isDisposed?.() || clusterMode.value) return
+  const selected = selectedProvince.value
+  const color = eraColor(currentPeriodLabel.value)
+  const data = currentPointsData.value.map((point) => ({
+    name: point.name,
+    period: point.period,
+    province: point.province,
+    value: [point.lng, point.lat, 1.5],
+    itemStyle: {
+      color,
+      opacity: selected ? (point.province === selected ? 1 : 0.24) : 1,
+      borderWidth: 1.6,
+      borderColor: '#fff7e4'
+    }
+  }))
+  chart.setOption({ series: [{ data }] })
+}
+
+const reportMetrics = computed(() => {
+  const metrics = clusterReport.value?.metrics
+  if (!metrics) return []
+  return [
+    { label: '轮廓系数', value: Number(metrics.silhouette || 0).toFixed(3) },
+    { label: 'DBI', value: Number(metrics.daviesBouldin || 0).toFixed(3) },
+    { label: '簇数', value: clusterReport.value.clusters?.length || 0 }
+  ]
+})
+const topFeatureWeights = computed(() => (clusterReport.value?.featureWeights || []).slice(0, 4))
+const evolutionChains = computed(() => (evolution.value?.clusters || []).slice(0, 6))
+
+const trendClass = (trend) => {
+  if (trend === '空间迁移') return 'move'
+  if (trend === '兴起') return 'rise'
+  if (trend === '衰退') return 'fall'
+  if (trend === '断续延续') return 'gap'
+  return 'stable'
+}
+
+/* ---------------- 地图注册 ---------------- */
+const chinaFeatures = (chinaJson.features || []).map((feature) => {
+  const name = feature.properties && feature.properties.name
+  if (name) return feature
+  return { ...feature, properties: { ...(feature.properties || {}), name: '南海诸岛' } }
+})
+if (!echarts.getMap('china')) {
+  try {
+    echarts.registerMap('china', { ...chinaJson, features: chinaFeatures })
+  } catch (error) {
+    console.error('地图注册失败', error)
+  }
+}
+
+/* ---------------- 工具 ---------------- */
 const samplePoints = (points, max) => {
   if (points.length <= max) return points
   const step = points.length / max
   const sampled = []
-  for (let i = 0; i < max; i++) {
-    const idx = Math.floor(i * step)
-    sampled.push(points[idx])
-  }
-  console.warn(`点数量过多 (${points.length})，已采样至 ${sampled.length} 个`)
+  for (let i = 0; i < max; i++) sampled.push(points[Math.floor(i * step)])
   return sampled
 }
 
-const calcVisualByDistance = (distance) => {
-  const refDistance = 90
-  const baseInner = 10
-  let innerSize = baseInner * (refDistance / distance)
-  innerSize = Math.min(24, Math.max(6, innerSize))
-  innerSize = Math.round(innerSize * 10) / 10
-  const baseOuter = baseInner + 2
-  let outerSize = baseOuter * (refDistance / distance)
-  outerSize = Math.min(26, Math.max(8, outerSize))
-  outerSize = Math.round(outerSize * 10) / 10
-  return { innerSize, outerSize }
+const mixHex = (from, to, ratio) => {
+  const parse = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  const [r1, g1, b1] = parse(from)
+  const [r2, g2, b2] = parse(to)
+  const mix = (a, b) => Math.round(a + (b - a) * ratio).toString(16).padStart(2, '0')
+  return `#${mix(r1, r2)}${mix(g1, g2)}${mix(b1, b2)}`
+}
+const ERA_COLORS = [
+  '#6E4B2A', '#8A5A2B', '#A06A2C', '#8F4A2C', '#A2432B',
+  '#7F2F1D', '#5A4A7A', '#B23A2A', '#6E3B5A', '#2F4F6F',
+  '#3F5E63', '#2E6B5E', '#C0662F', '#8A5B63', '#2F6B63',
+  '#6B5B3A', '#9A5B32', '#4F5F7A', '#B23A2A', '#7F1D1D'
+]
+const eraColor = (name) => {
+  const index = Math.max(0, periodLabels.indexOf(name))
+  return ERA_COLORS[index] || '#8A5A2B'
 }
 
-let updatePending = false
-const updatePointVisuals = (distance) => {
-  if (!chart || updatePending) return
-  updatePending = true
-  requestAnimationFrame(() => {
-    if (!chart || chart.isDisposed?.()) { updatePending = false; return }
-    const { innerSize, outerSize } = calcVisualByDistance(distance)
-    if (!clusterMode.value) {
-      chart.setOption({
-        series: [
-          { symbolSize: outerSize },
-          { symbolSize: innerSize }
-        ]
-      })
-    } else {
-      chart.setOption({
-        series: [{ symbolSize: innerSize }]
-      })
-    }
-    updatePending = false
-  })
-}
-
-const handleCamera = (params) => {
-  if (!chart || chart.isDisposed?.()) return
-  if (params && typeof params.distance === 'number') {
-    lastDistance.value = params.distance
-    updatePointVisuals(params.distance)
+const cleanPoint = (point) => {
+  const lng = Number(point.lng)
+  const lat = Number(point.lat)
+  if (!Number.isFinite(lng) || !Number.isFinite(lat)) return null
+  if (lng < 70 || lng > 140 || lat < 0 || lat > 60) return null
+  return {
+    ...point,
+    name: point.name || '未命名遗产',
+    period: point.period || '年代未知',
+    province: point.province || '未知政区',
+    lng,
+    lat
   }
 }
 
-const cleanPoint = (p) => {
-  const lng = p.lng, lat = p.lat
-  if (lng == null || lat == null) return null
-  if (typeof lng === 'string' && lng.toLowerCase() === 'nan') return null
-  if (typeof lat === 'string' && lat.toLowerCase() === 'nan') return null
-  const numLng = Number(lng), numLat = Number(lat)
-  if (isNaN(numLng) || isNaN(numLat)) return null
-  if (numLng < 70 || numLng > 140 || numLat < 0 || numLat > 60) return null
-  return { ...p, name: p.name || '未命名文物', period: p.period || '年代未知', province: p.province || '未知省份', lng: numLng, lat: numLat }
-}
-
-const updateClusterHighlight = () => {
-  if (!chart || chart.isDisposed?.() || !clusterMode.value) return
-  const selectedCluster = selectedEvolutionCluster.value
-  if (!selectedCluster || !currentPointsData.value.length) return
-
-  const innerData = currentPointsData.value.map(p => {
-    const isAll = selectedCluster === '__ALL__'
-    const opacity = isAll ? 0.8 : (p.clusterName === selectedCluster ? 1.0 : 0.25)
-    return {
-      name: p.name,
-      period: p.period,
-      province: p.province,
-      value: [p.lng, p.lat, 0],
-      itemStyle: {
-        color: getClusterColor(p.clusterName),
-        opacity,
-        borderWidth: 0
-      },
-      clusterName: p.clusterName
-    }
-  })
-
-  chart.setOption({
-    series: [{ data: innerData }]
+/* ---------------- 点大小 ---------------- */
+let updatePending = false
+const updatePointVisuals = () => {
+  if (!chart || updatePending || chart.isDisposed?.()) return
+  updatePending = true
+  requestAnimationFrame(() => {
+    updatePending = false
+    if (!chart || chart.isDisposed?.()) return
+    chart.setOption({ series: [{ symbolSize: props.expanded ? 8 : 6.5 }] })
   })
 }
 
-const onClusterChange = () => {
-  updateClusterHighlight()
-}
-
+/* ---------------- 数据 ---------------- */
 const fetchAndRender = async (periodName) => {
   if (!chart || chart.isDisposed?.()) return
   loading.value = true
-  const url = `${props.apiBaseUrl}/heritage/by-period?period=${encodeURIComponent(periodName)}`
   try {
-    const res = await fetch(url)
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    let points = await res.json()
-    points = points.map(cleanPoint).filter(p => p !== null)
-    points = samplePoints(points, MAX_DISPLAY_POINTS)
-    currentPointsData.value = points
+    let points = await fetchByPeriod(periodName)
+    points = points.map(cleanPoint).filter(Boolean)
+    fullPointsData.value = points
+    currentPointsData.value = samplePoints(points, MAX_DISPLAY_POINTS)
 
-    const periodColorMap = {
-      '旧石器时代': '#A67B5B', '新石器时代': '#B38B6B', '夏': '#C19A6B', '商': '#C99E6A',
-      '西周': '#D19B64', '战国': '#D99A5C', '秦': '#C78D4A', '汉': '#B8864A',
-      '三国': '#AD8048', '晋': '#A57A46', '南北朝': '#9E7544', '隋': '#966F42',
-      '唐': '#E88C3A', '五代': '#D4783A', '宋': '#C96E38', '辽': '#AA6236',
-      '金': '#9C5C34', '元': '#8E5632', '明': '#F28C3C', '清': '#E07A3A'
-    }
-    const color = periodColorMap[periodName] || '#E88C3A'
-
-    const outerData = points.map(p => ({
-      name: p.name,
-      value: [p.lng, p.lat, 0],
-      itemStyle: { color: '#FFFFFF', opacity: 0.9, borderWidth: 0 }
-    }))
-
-    const innerData = points.map(p => ({
+    const color = eraColor(periodName)
+    const inner = points.map((p) => ({
       name: p.name,
       period: p.period,
       province: p.province,
-      value: [p.lng, p.lat, 0],
-      itemStyle: { color: color, opacity: 0.9, borderWidth: 1.2, borderColor: '#FFFFFF' }
+      value: [p.lng, p.lat, 1.5],
+      itemStyle: { color, opacity: 1, borderWidth: 1.2, borderColor: '#fff7e4' }
     }))
 
     chart.setOption({
-      series: [
-        {
-          type: 'scatter3D', coordinateSystem: 'geo3D', data: outerData,
-          symbolSize: 20, hoverAnimation: false, tooltip: { show: false },
-          itemStyle: { color: '#FFFFFF', borderWidth: 0, opacity: 1 },
-          label: { show: false }, emphasis: { scale: false }, silent: true
-        },
-        {
-          type: 'scatter3D', coordinateSystem: 'geo3D', data: innerData,
-          symbolSize: 16, hoverAnimation: true, tooltip: { show: true },
-          itemStyle: { borderWidth: 1.2, borderColor: '#FFFFFF' },
-          label: { show: false }, emphasis: { scale: true, label: { show: false } }
-        }
-      ]
+      series: [{
+        type: 'bar3D', coordinateSystem: 'geo3D', data: inner,
+        barSize: 0.72,
+      bevelSize: 0.08, shading: 'color', label: { show: false },
+        emphasis: { itemStyle: { color: '#a2432b' } }
+      }]
     }, { replaceMerge: ['series'] })
-    updatePointVisuals(lastDistance.value)
-  } catch (err) {
-    console.error('朝代数据加载失败:', err)
-    currentPointsData.value = []
-    chart.setOption({ series: [] }, { replaceMerge: ['series'] })
+    updatePointVisuals()
+    applyProvinceHighlight()
+  } catch (error) {
+    console.error('朝代数据加载失败', error)
+    if (chart && !chart.isDisposed?.()) chart.setOption({ series: [] }, { replaceMerge: ['series'] })
   } finally {
     loading.value = false
   }
 }
 
-const loadEnhancedClusterData = async () => {
+const loadClusterData = async () => {
   if (!chart || chart.isDisposed?.()) return
   if (cachedClusterPoints) {
-    renderEnhancedClusterPoints(cachedClusterPoints)
+    renderClusterPoints(cachedClusterPoints)
     return
   }
   loading.value = true
-  const url = `${props.apiBaseUrl}/heritage/enhanced-clusters?k=5`
+  reportLoading.value = !clusterReport.value
   try {
-    const res = await fetch(url)
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    let points = await res.json()
-    points = points.map(cleanPoint).filter(p => p !== null)
-    cachedClusterPoints = points
-    renderEnhancedClusterPoints(points)
-    computeEvolutionData(points)
-  } catch (err) {
-    console.error('增强聚类数据加载失败:', err)
-    currentPointsData.value = []
-    chart.setOption({ series: [] }, { replaceMerge: ['series'] })
+    const [points, report] = await Promise.all([
+      fetchEnhancedClusters(CLUSTER_K),
+      clusterReport.value ? Promise.resolve(clusterReport.value) : fetchClusteringReport(CLUSTER_K)
+    ])
+    clusterReport.value = report
+    cachedClusterPoints = points.map(cleanPoint).filter(Boolean)
+    renderClusterPoints(cachedClusterPoints)
+  } catch (error) {
+    console.error('聚类数据加载失败', error)
+    if (chart && !chart.isDisposed?.()) chart.setOption({ series: [] }, { replaceMerge: ['series'] })
   } finally {
     loading.value = false
+    reportLoading.value = false
   }
 }
 
-const renderEnhancedClusterPoints = (points) => {
+const renderClusterPoints = (points) => {
   if (!chart || chart.isDisposed?.()) return
+  fullPointsData.value = points
   const sampled = samplePoints(points, MAX_DISPLAY_POINTS)
   currentPointsData.value = sampled
-  const uniqueClusters = [...new Set(points.map(p => p.clusterName).filter(Boolean))]
-  const palette = ['#F28C3C', '#4A90E2', '#50B85A', '#9B59B6', '#E74C3C', '#F1C40F', '#1ABC9C', '#E67E22']
-  uniqueClusters.forEach((name, idx) => {
-    clusterColorMap.value[name] = palette[idx % palette.length]
-  })
 
-  const innerData = sampled.map(p => ({
-    name: p.name, period: p.period, province: p.province,
-    value: [p.lng, p.lat, 0],
-    itemStyle: { color: getClusterColor(p.clusterName), opacity: 0.8, borderWidth: 0 },
+  const names = clusterReport.value?.clusters?.length
+    ? clusterReport.value.clusters.map((cluster) => cluster.clusterName)
+    : [...new Set(points.map((p) => p.clusterName).filter(Boolean))]
+  const colors = {}
+  names.forEach((name, index) => { colors[name] = CLUSTER_PALETTE[index % CLUSTER_PALETTE.length] })
+  clusterColorMap.value = colors
+  legendStart.value = 0
+  clusterNames.value = ['__ALL__', ...names]
+
+  const inner = sampled.map((p) => ({
+    name: p.name,
+    period: p.period,
+    province: p.province,
+    value: [p.lng, p.lat, 1.5],
+    itemStyle: {
+      color: getClusterColor(p.clusterName),
+      opacity: 0.9,
+      borderWidth: 1.4,
+      borderColor: '#fff7e4'
+    },
     clusterName: p.clusterName
   }))
 
   chart.setOption({
     series: [{
-      type: 'scatter3D', coordinateSystem: 'geo3D', data: innerData,
-      symbolSize: 16, hoverAnimation: true, tooltip: { show: true },
-      itemStyle: { borderWidth: 0 }, label: { show: false }, emphasis: { scale: true }
+      type: 'bar3D', coordinateSystem: 'geo3D', data: inner,
+      barSize: 0.72,
+      bevelSize: 0.08, shading: 'color', label: { show: false },
+      emphasis: { itemStyle: { color: '#7f2f1d' } }
     }]
   }, { replaceMerge: ['series'] })
-  updatePointVisuals(lastDistance.value)
+  updatePointVisuals()
 }
 
-const computeEvolutionData = (points) => {
-  const dynasties = [...periodLabels]
-  const clusterSet = new Set(points.map(p => p.clusterName).filter(Boolean))
-  const evolution = {}
-  for (const cn of clusterSet) {
-    evolution[cn] = {}
-    for (const d of dynasties) evolution[cn][d] = 0
-  }
-  for (const p of points) {
-    const cn = p.clusterName
-    if (!cn) continue
-    let dynasty = p.period
-    for (const d of dynasties) {
-      if (dynasty.includes(d)) { dynasty = d; break }
-    }
-    if (evolution[cn][dynasty] !== undefined) evolution[cn][dynasty]++
-  }
-  cachedEvolutionData = evolution
-  clusterNames.value = ['__ALL__', ...Array.from(clusterSet).sort()]
-  if (clusterNames.value.length && !selectedEvolutionCluster.value) {
-    selectedEvolutionCluster.value = '__ALL__'
-  }
+const updateClusterHighlight = () => {
+  if (!chart || chart.isDisposed?.() || !clusterMode.value) return
+  const selected = selectedEvolutionCluster.value
+  const data = currentPointsData.value.map((p) => ({
+    name: p.name,
+    period: p.period,
+    province: p.province,
+    value: [p.lng, p.lat, 1.5],
+    itemStyle: {
+      color: getClusterColor(p.clusterName),
+      opacity: selected === '__ALL__' ? 0.9 : (p.clusterName === selected ? 1 : 0.28),
+      borderWidth: 1.4,
+      borderColor: '#fff7e4'
+    },
+    clusterName: p.clusterName
+  }))
+  chart.setOption({ series: [{ data }] })
 }
 
-const drawEvolutionChart = () => {
-  if (!evolutionChartRef.value) return
-  if (evolutionChart) evolutionChart.dispose()
-  evolutionChart = echarts.init(evolutionChartRef.value)
-  const dynasties = [...periodLabels]
-  const series = []
-  for (const cn of clusterNames.value) {
-    if (cn === '__ALL__') continue
-    const data = dynasties.map(d => cachedEvolutionData?.[cn]?.[d] || 0)
-    series.push({ name: cn, type: 'line', stack: 'total', areaStyle: {}, data })
-  }
-  evolutionChart.setOption({
-    tooltip: { trigger: 'axis' },
-    legend: { data: clusterNames.value.filter(cn => cn !== '__ALL__'), top: 0, type: 'scroll' },
-    xAxis: { type: 'category', data: dynasties, axisLabel: { rotate: 45, interval: 0 } },
-    yAxis: { type: 'value', name: '文保点数量' },
-    series
-  })
-}
+const onClusterChange = () => updateClusterHighlight()
 
-watch(showEvolutionModal, async (val) => {
-  if (val && cachedEvolutionData) {
-    await nextTick()
-    drawEvolutionChart()
-  } else {
-    if (evolutionChart) evolutionChart.dispose()
-    evolutionChart = null
-  }
-})
-
+/* ---------------- 视图切换 ---------------- */
 const setViewMode = async (mode) => {
   const enableCluster = mode === 'cluster'
   if (clusterMode.value === enableCluster) return
   clusterMode.value = enableCluster
-  legendCollapsed.value = false
-  compactLegendFolded.value = false
+  if (chart && !chart.isDisposed?.()) chart.setOption({ geo3D: { left: enableCluster ? '2%' : '-4%' } })
+  selectedProvince.value = ''
+  provincePanelVisible.value = false
+  if (props.expanded && chart && !chart.isDisposed?.()) {
+  }
   if (enableCluster) {
-    await loadEnhancedClusterData()
+    await loadClusterData()
     await nextTick()
     updateClusterHighlight()
   } else {
     await fetchAndRender(periodLabels[selectedCode.value])
   }
 }
-const toggleClusterMode = () => setViewMode(clusterMode.value ? 'dynasty' : 'cluster')
 
 const selectPeriod = async (index) => {
-  if (clusterMode.value) clusterMode.value = false
   selectedCode.value = index
+  selectedProvince.value = ''
+  if (clusterMode.value) {
+    clusterMode.value = false
+  }
   await fetchAndRender(periodLabels[index])
 }
 
 const resetView = () => {
   if (!chart || chart.isDisposed?.()) return
-  chart.setOption({
-    geo3D: {
-      viewControl: { distance: INIT_VIEW.distance, alpha: INIT_VIEW.alpha, beta: INIT_VIEW.beta }
-    }
-  })
+  chart.setOption({ geo3D: { viewControl: { distance: props.expanded ? 78 : 80, alpha: 22, beta: 10 } } })
   if (clusterMode.value) {
     selectedEvolutionCluster.value = '__ALL__'
     updateClusterHighlight()
   }
 }
 
-const findNearestPoint = (clickPos) => {
-  if (!chart || chart.isDisposed?.() || !currentPointsData.value.length) return null
-  let clickX = clickPos.offsetX, clickY = clickPos.offsetY
-  if (clickX === undefined || clickY === undefined) {
-    const rect = chartContainer.value?.getBoundingClientRect()
-    if (rect) { clickX = clickPos.clientX - rect.left; clickY = clickPos.clientY - rect.top }
-  }
-  if (clickX === undefined || clickY === undefined) return null
-  const PICK_THRESHOLD = 40
-  let minDist = Infinity, nearestPoint = null
-  const targetSeriesIndex = clusterMode.value ? 0 : 1
-  for (const point of currentPointsData.value) {
-    const screenCoord = chart.convertToPixel({ seriesIndex: targetSeriesIndex }, [point.lng, point.lat, 0])
-    if (!screenCoord) continue
-    const dx = screenCoord[0] - clickX, dy = screenCoord[1] - clickY
-    const dist = Math.sqrt(dx*dx + dy*dy)
-    if (dist < minDist) { minDist = dist; nearestPoint = point }
-  }
-  return minDist <= PICK_THRESHOLD ? nearestPoint : null
-}
-
-const showHeritageTip = (data, eventPos) => {
-  heritageTipData.value = {
-    name: data.name || '未命名文物',
-    period: data.period || '年代未知',
-    province: data.province || '未知省份',
-    clusterName: data.clusterName || ''
-  }
-  if (eventPos && (eventPos.clientX || eventPos.clientY)) {
-    heritageTipStyle.value = { left: (eventPos.clientX + 15) + 'px', top: (eventPos.clientY - 40) + 'px' }
-  } else {
-    heritageTipStyle.value = { left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }
-  }
-  heritageTipVisible.value = true
-  setTimeout(() => heritageTipVisible.value = false, 5000)
-}
-
-const handleProvinceClick = (provinceName, eventPos) => {
-  let count = 0
-  if (clusterMode.value) {
-    count = currentPointsData.value.filter(p => p.province && p.province.includes(provinceName)).length
-  } else {
-    count = currentPointsData.value.filter(p => p.province && (p.province.includes(provinceName) || provinceName.includes(p.province))).length
-  }
-  provinceTipData.value = { name: provinceName, count }
-  if (eventPos && (eventPos.clientX || eventPos.clientY)) {
-    provinceTipStyle.value = { left: (eventPos.clientX + 15) + 'px', top: (eventPos.clientY - 40) + 'px' }
-  } else {
-    provinceTipStyle.value = { left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }
-  }
-  provinceTipVisible.value = true
-  setTimeout(() => provinceTipVisible.value = false, 5000)
+/* ---------------- 图表初始化 ---------------- */
+const tooltipStyle = {
+  backgroundColor: 'rgba(255, 253, 248, 0.97)',
+  borderColor: '#ded3bf',
+  borderWidth: 1,
+  padding: [10, 12],
+  textStyle: { color: '#241f1a', fontSize: 12 },
+  extraCssText: 'box-shadow: 0 12px 30px -18px rgba(36,31,26,.55); border-radius: 2px;'
 }
 
 const initChart = () => {
   if (!chartContainer.value || isChartInitialized) return
-  if (chartContainer.value.clientWidth === 0 || chartContainer.value.clientHeight === 0) {
-    setTimeout(initChart, 100)
+  if (!chartContainer.value.clientWidth || !chartContainer.value.clientHeight) {
+    setTimeout(initChart, 80)
     return
   }
   if (chart && !chart.isDisposed?.()) {
-    chart.off('camera', handleCamera)
     chart.off('click')
     chart.dispose()
   }
-  chart = echarts.init(chartContainer.value)
+  chart = echarts.init(chartContainer.value, null, { devicePixelRatio: Math.min(2, window.devicePixelRatio || 1) })
 
-  const baseOption = {
-    title: { text: '', left: 'center', top: 8, textStyle: { color: '#5C3E2B', fontSize: 14, fontFamily: '宋体', fontWeight: 'bold' } },
+  const view = INIT_VIEW.value
+  chart.setOption({
+    backgroundColor: 'transparent',
     tooltip: {
-      trigger: 'item', triggerOn: 'mousemove',
+      trigger: 'item',
+      ...tooltipStyle,
       formatter: (params) => {
-        if (params.seriesType === 'scatter3D' && params.data) {
-          const data = params.data
-          let extraHtml = ''
-          if (clusterMode.value && data.clusterName) extraHtml = `<div><span style="color:#E0D0B0;">聚类</span> ${data.clusterName}</div>`
-          return `<div style="font-family:宋体; border-left:3px solid #E88C3A; padding-left:8px;">
-            <div style="display:flex;align-items:center;gap:4px;margin-bottom:4px;"><img src="${buildingIcon}" style="width:16px;height:16px;" /><b>${data.name}</b></div>
-            <div style="display:flex;align-items:center;gap:4px;margin-bottom:4px;"><img src="${timeIcon}" style="width:16px;height:16px;" />${data.period}</div>
-            <div style="display:flex;align-items:center;gap:4px;"><img src="${locationIcon}" style="width:16px;height:16px;" />${data.province}</div>${extraHtml}</div>`
-        }
-        return null
-      },
-      backgroundColor: 'rgba(40,28,20,0.92)', borderColor: '#D4B886', borderWidth: 1,
-      textStyle: { color: '#F8F2E4', fontSize: 12 }, borderRadius: 6, extraCssText: 'pointer-events: auto;'
+        if (!['scatter3D','bar3D'].includes(params.seriesType) || !params.data) return ''
+        const data = params.data
+        const provinceCount = fullPointsData.value.filter((p) => p.province === data.province).length
+        const clusterLine = clusterMode.value && data.clusterName
+          ? `<div class="tip-line"><span>聚类</span><b>${data.clusterName}</b></div>`
+          : ''
+        const countLabel = clusterMode.value ? '该省总数' : `${currentPeriodLabel.value} · 该省`
+        return `<div class="tip-box"><div class="tip-title">${data.name}</div>
+          <div class="tip-line"><span>时代</span><b>${data.period || '—'}</b></div>
+          <div class="tip-line"><span>政区</span><b>${data.province || '—'}</b></div>
+          <div class="tip-line"><span>${countLabel}</span><b>${provinceCount} 处</b></div>
+          ${clusterLine}</div>`
+      }
     },
     geo3D: {
-      map: 'china', shading: 'lambert', realisticMaterial: { roughness: 0.6, metalness: 0.1 },
-      label: { show: true, color: '#4A3520', fontSize: 10, fontFamily: '宋体', distance: 12, formatter: (p) => p.name.length > 6 ? p.name.slice(0,5)+'-' : p.name },
-      itemStyle: { areaColor: '#DCC8A8', borderColor: '#B89A6E', borderWidth: 0.8, opacity: 0.95 },
-      emphasis: { label: { show: true, color: '#FFF2CC' }, itemStyle: { areaColor: '#D19B64' } },
-      light: { main: { intensity: 1.2, shadow: false }, ambient: { intensity: 0.7 } },
-      viewControl: {
-        distance: INIT_VIEW.distance, alpha: INIT_VIEW.alpha, beta: INIT_VIEW.beta,
-        minDistance: 40, maxDistance: 200, animation: false, rotateSensitivity: 0.5, zoomSensitivity: 0.6, panSensitivity: 0.4
+      map: 'china',
+      shading: 'color',
+      regionHeight: 0,
+      boxHeight: 0,
+      left: props.expanded ? (clusterMode.value ? '0%' : '-4%') : '-4%',
+      top: props.expanded ? '-12%' : '-4%',
+      label: {
+        show: props.expanded,
+        color: '#5b4934',
+        fontSize: 10,
+        fontFamily: 'Songti SC, SimSun, serif',
+        distance: 8
       },
-      postEffect: { enable: false }, temporalSuperSampling: { enable: false }
+      itemStyle: { color: '#dcc7a1', areaColor: '#dcc7a1', borderColor: '#a98f63', borderWidth: 0.8, opacity: 1 },
+      emphasis: { label: { show: true, color: '#a2432b' }, itemStyle: { color: '#e8d6ae', areaColor: '#e8d6ae' } },
+      regions: [{
+        name: '南海诸岛',
+        height: 0.05,
+        itemStyle: { color: '#e4d4b2', areaColor: '#e4d4b2', borderColor: '#b39a6e', borderWidth: 0.6, opacity: 1 },
+        label: { show: false }
+      }],
+      light: { main: { intensity: 0.92, shadow: false }, ambient: { intensity: 0.55 } },
+      viewControl: {
+        distance: props.expanded ? 74 : 75,
+        alpha: 22,
+        beta: 10,
+        minDistance: 32,
+        maxDistance: 200,
+        animation: false,
+        rotateSensitivity: 0.5,
+        zoomSensitivity: 0.6,
+        panSensitivity: 0.4
+      },
+      postEffect: { enable: false },
+      temporalSuperSampling: { enable: false }
     },
-    backgroundColor: '#F8F2E4',
     series: [{
-      type: 'scatter3D', coordinateSystem: 'geo3D', data: [],
-      symbolSize: 16, hoverAnimation: true, tooltip: { show: true },
-      itemStyle: { borderWidth: 0 }, label: { show: false }, emphasis: { scale: true }
+      type: 'bar3D',
+      coordinateSystem: 'geo3D',
+      data: [],
+      barSize: 0.72,
+      bevelSize: 0.08,
+      shading: 'color',
+      label: { show: false },
+      itemStyle: { borderColor: '#fff7e4', borderWidth: 0 },
+      emphasis: { itemStyle: { color: '#7f2f1d' } }
     }]
-  }
-
-  chart.setOption(baseOption)
-  chart.on('camera', handleCamera)
-  setTimeout(() => { if (chart && !chart.isDisposed?.()) updatePointVisuals(INIT_VIEW.distance) }, 50)
-
-  chart.on('click', (params) => {
-    if (params.seriesType === 'scatter3D' && params.data) {
-      showHeritageTip(params.data, params.event?.event)
-      return
-    }
-    if (params.event && (params.event.offsetX !== undefined || params.event.clientX)) {
-      let clientX = params.event.clientX || (params.event.touches && params.event.touches[0]?.clientX)
-      let clientY = params.event.clientY || (params.event.touches && params.event.touches[0]?.clientY)
-      if (clientX && clientY) {
-        const nearest = findNearestPoint({ clientX, clientY })
-        if (nearest) { showHeritageTip(nearest, { clientX, clientY }); return }
-      }
-    }
-    if (params.componentType === 'geo3D' && params.region) {
-      const rawName = params.region
-      const provinceName = provinceNameMap.get(rawName) || rawName.replace(/省|市|自治区|特别行政区|壮族|回族|维吾尔|自治区/g, '')
-      handleProvinceClick(provinceName, params.event?.event)
-    }
   })
 
   isChartInitialized = true
 }
 
-let resizeTimer = null
-const setupResizeObserver = () => {
+const setupResize = () => {
   if (!chartContainer.value) return
   if (window.ResizeObserver) {
-    resizeObserver = new ResizeObserver(() => { if (chart && !chart.isDisposed?.()) chart.resize() })
-    resizeObserver.observe(chartContainer.value)
-  } else {
-    window.addEventListener('resize', () => {
-      if (resizeTimer) clearTimeout(resizeTimer)
-      resizeTimer = setTimeout(() => { if (chart && !chart.isDisposed?.()) chart.resize() }, 150)
+    resizeObserver = new ResizeObserver(() => {
+      if (chart && !chart.isDisposed?.()) chart.resize()
+      if (evolutionChart && !evolutionChart.isDisposed?.()) evolutionChart.resize()
     })
+    resizeObserver.observe(chartContainer.value)
   }
 }
 
-onMounted(() => {
+/* ---------------- 演化图 ---------------- */
+const showEvolutionModal = ref(false)
+const evolutionChartRef = ref(null)
+let evolutionChart = null
+
+const drawEvolutionChart = () => {
+  if (!evolutionChartRef.value) return
+  if (evolutionChart) evolutionChart.dispose()
+  evolutionChart = echarts.init(evolutionChartRef.value)
+  const report = evolution.value
+  if (!report) return
+  const dynasties = report.dynasties || []
+  const series = (report.clusters || []).slice(0, 8).map((chain) => {
+    const counts = {}
+    for (const snapshot of chain.dynastySnapshots || []) counts[snapshot.dynasty] = snapshot.memberCount
+    return {
+      name: chain.clusterName,
+      type: 'line',
+      stack: 'total',
+      smooth: 0.3,
+      symbolSize: 3,
+      lineStyle: { width: 1 },
+      areaStyle: { opacity: 0.35 },
+      emphasis: { focus: 'series' },
+      data: dynasties.map((dynasty) => counts[dynasty] || 0)
+    }
+  })
+  evolutionChart.setOption({
+    tooltip: { trigger: 'axis', confine: true, ...tooltipStyle },
+    legend: {
+      top: 0,
+      left: 'center',
+      type: 'scroll',
+      width: '92%',
+      itemWidth: 9,
+      itemHeight: 9,
+      itemGap: 10,
+      textStyle: { color: '#54483c', fontSize: 10 }
+    },
+    grid: { left: 44, right: 16, top: 48, bottom: 44 },
+    color: CLUSTER_PALETTE,
+    xAxis: {
+      type: 'category',
+      data: dynasties,
+      axisTick: { show: false },
+      axisLine: { lineStyle: { color: '#ded3bf' } },
+      axisLabel: { rotate: 42, interval: 0, fontSize: 9, color: '#6f6355', margin: 8 }
+    },
+    yAxis: {
+      type: 'value',
+      name: '遗产点',
+      nameTextStyle: { fontSize: 10, color: '#9a8f80' },
+      axisLabel: { fontSize: 10, color: '#9a8f80' },
+      splitLine: { lineStyle: { color: 'rgba(154,143,128,0.18)', type: 'dashed' } }
+    },
+    series
+  })
+}
+
+const loadEvolution = async () => {
+  if (!evolution.value) {
+    if (evolutionLoading.value) return
+    evolutionLoading.value = true
+    try {
+      evolution.value = await fetchEvolution(EVOLUTION_K)
+    } catch (error) {
+      console.error('演化数据加载失败', error)
+    } finally {
+      evolutionLoading.value = false
+    }
+  }
+  await nextTick()
+  drawEvolutionChart()
+}
+
+watch(showEvolutionModal, (visible) => {
+  if (visible) {
+    loadEvolution()
+  } else if (evolutionChart) {
+    evolutionChart.dispose()
+    evolutionChart = null
+  }
+})
+
+/* ---------------- 生命周期 ---------------- */
+onMounted(async () => {
   initChart()
-  fetchAndRender(periodLabels[selectedCode.value])
-  setupResizeObserver()
+  setupResize()
+  await fetchAndRender(periodLabels[selectedCode.value])
 })
 
 onBeforeUnmount(() => {
-  if (resizeTimer) clearTimeout(resizeTimer)
   if (resizeObserver) { resizeObserver.disconnect(); resizeObserver = null }
+  if (evolutionChart) { evolutionChart.dispose(); evolutionChart = null }
   if (chart && !chart.isDisposed?.()) {
-    chart.off('camera', handleCamera)
     chart.off('click')
     chart.clear()
     chart.dispose()
@@ -682,324 +764,646 @@ onBeforeUnmount(() => {
   }
   isChartInitialized = false
 })
-
-const sliderStyle = computed(() => {
-  if (!props.expanded) return {}
-  const activeIndex = clusterMode.value ? 1 : 0
-  return { transform: `translateX(${activeIndex * 100}%)` }
-})
 </script>
 
 <style scoped>
-/* 基础容器 */
-.map-3d-container { width: 100%; height: 100%; position: relative; background: #F8F2E4; border-radius: 8px; overflow: hidden; }
-.chart-container { width: 100%; height: 100%; background: #F8F2E4; }
-
-/* 顶部切换器 */
-.view-switcher { position: absolute; top: 12px; left: 0; right: 0; display: flex; justify-content: center; z-index: 35; pointer-events: none; transition: justify-content 0.2s ease; }
-.view-switcher.switcher-right { justify-content: flex-end; padding-right: 20px; }
-.switcher-inner { position: relative; background: rgba(40,28,20,0.75); backdrop-filter: blur(12px); border-radius: 48px; padding: 4px; display: flex; gap: 4px; border: 1px solid rgba(212,184,134,0.6); box-shadow: 0 2px 10px rgba(0,0,0,0.2); pointer-events: auto; }
-.switcher-btn { background: transparent; border: none; padding: 6px 24px; border-radius: 40px; font-size: 14px; font-family: '宋体', SimSun, serif; color: #F8EAD5; cursor: pointer; transition: all 0.2s ease; position: relative; z-index: 2; letter-spacing: 2px; }
-.switcher-btn.active { color: #2C1E14; font-weight: bold; }
-.switcher-slider { position: absolute; top: 4px; bottom: 4px; width: calc(50% - 4px); background: #E88C3A; border-radius: 40px; transition: transform 0.3s cubic-bezier(0.2,0.9,0.4,1.1); z-index: 1; }
-
-/* 朝代按钮列 */
-.period-left, .period-right { position: absolute; top: 70px; display: flex; flex-direction: column; gap: 6px; z-index: 30; pointer-events: none; }
-.period-left { left: 10px; width: 90px; }
-.period-right { right: 10px; width: 100px; }
-.period-left button, .period-right button { pointer-events: auto; }
-.period-btn { background: rgba(92,62,43,0.75); backdrop-filter: blur(4px); border: none; color: #F8EAD5; font-size: 12px; font-family: '宋体', SimSun, serif; padding: 6px 4px; border-radius: 20px; cursor: pointer; text-align: center; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.2); width: 100%; }
-.period-btn:hover { background: rgba(122,90,66,0.9); }
-.period-btn.active { background: #E88C3A; color: #2C1E14; font-weight: bold; }
-
-/* 聚类切换按钮 */
-.cluster-mode-btn { position: absolute; bottom: 45px; right: 12px; background: rgba(92,62,43,0.85); backdrop-filter: blur(4px); border: none; color: #F8EAD5; padding: 6px 10px; border-radius: 24px; font-size: 10px; font-family: '宋体', SimSun, serif; cursor: pointer; display: flex; align-items: center; gap: 4px; z-index: 30; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
-.cluster-mode-btn.active { background: #E88C3A; color: #2C1E14; font-weight: bold; }
-
-/* 重置视角按钮 */
-.reset-view-btn { position: absolute; bottom: 20px; right: 20px; background: rgba(166,124,82,0.8); backdrop-filter: blur(4px); border: none; color: #f8f2e4; padding: 8px 16px; border-radius: 30px; font-size: 13px; font-family: '宋体', SimSun, serif; cursor: pointer; display: flex; align-items: center; gap: 6px; z-index: 30; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
-.reset-view-btn:hover { background: rgba(139,110,70,0.9); }
-
-/* ========= 紧凑模式图例（点击整体收起） ========= */
-.compact .cluster-legend-compact {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  z-index: 40;
-  pointer-events: auto;
-  max-width: calc(100% - 16px);
-}
-.compact .legend-fold-content {
-  display: flex;
-  align-items: flex-start;
-  background: rgba(30, 22, 16, 0.65);
-  backdrop-filter: blur(4px);
-  border-radius: 24px;
-  padding: 6px 12px;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.compact .legend-fold-content:hover {
-  background: rgba(40, 30, 22, 0.75);
-}
-.compact .legend-items-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  gap: 6px 12px;
+.map-shell {
+  position: relative;
   flex: 1;
+  min-height: 0;
+  display: flex;
+  background: transparent;
 }
-.compact .legend-item {
+
+.chart-canvas {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.map-shell.expanded::before {
+  content: '';
+  position: absolute;
+  inset: 44px 8px 8px;
+  z-index: 3;
+  border: 1px solid rgba(169, 135, 63, 0.4);
+  box-shadow: inset 0 0 0 3px rgba(251, 246, 233, 0.5), inset 0 0 0 4px rgba(169, 135, 63, 0.16);
+  pointer-events: none;
+}
+
+.map-shell.expanded::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  height: 30%;
+  z-index: 0;
+  background: url('../assets/mountains.svg') bottom / 100% 100% no-repeat;
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+/* ---------------- 朝代轴 ---------------- */
+.era-strip {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 112px;
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-family: '宋体', SimSun, serif;
-  color: #FDF0DC;
+  gap: 1px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+  z-index: 6;
+  mask-image: linear-gradient(90deg, #000 94%, transparent);
+}
+
+.era-strip::-webkit-scrollbar { display: none; }
+
+.era-chip {
+  flex-shrink: 0;
+  border: 0;
+  background: none;
+  padding: 3px 6px;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 0.18s, color 0.18s;
   white-space: nowrap;
 }
-.compact .legend-color-box {
-  width: 12px;
-  height: 12px;
-  border-radius: 2px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 1px 1px rgba(0,0,0,0.2);
-}
-/* 铜钱单独图标 */
-.compact .legend-fold-icon-only {
-  background: rgba(30, 22, 16, 0.65);
-  backdrop-filter: blur(4px);
-  border-radius: 50%;
-  padding: 8px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-.compact .legend-fold-icon-only:hover {
-  transform: scale(1.1) rotate(15deg);
-  box-shadow: 0 4px 14px rgba(0,0,0,0.4);
-}
-.compact .coin-icon-standalone {
-  width: 28px;
-  height: 28px;
-  display: block;
-  transition: transform 0.25s ease;
-}
-.compact .legend-fold-icon-only:active .coin-icon-standalone {
-  transform: scale(0.9);
-}
-/* 紧凑折叠动画 */
-.compact .legend-fold-enter-active,
-.compact .legend-fold-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-.compact .legend-fold-enter-from {
-  opacity: 0;
-  transform: scale(0.9);
-}
-.compact .legend-fold-leave-to {
-  opacity: 0;
-  transform: scale(0.9);
+
+.era-chip:hover { background: rgba(162, 67, 43, 0.08); color: var(--seal); }
+
+.era-chip.active {
+  background: var(--ink);
+  color: #f6f2e8;
 }
 
-/* ========= 放大模式图例（保持不变） ========= */
-.cluster-legend-expanded {
+/* ---------------- 控件 ---------------- */
+.map-tools {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  background: rgba(35, 25, 18, 0.85);
-  backdrop-filter: blur(12px);
-  border-radius: 20px;
-  padding: 10px 14px;
+  top: 2px;
+  right: 2px;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  z-index: 40;
-  border: 1px solid rgba(212,184,134,0.5);
-  pointer-events: auto;
-  min-width: 220px;
-  max-width: 360px;
-}
-.legend-collapse-btn {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  background: rgba(255,255,255,0.1);
-  border: 1px solid rgba(212,184,134,0.4);
-  border-radius: 50%;
-  width: 28px;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #E0D0B0;
-  cursor: pointer;
-  font-size: 14px;
-  transition: background 0.2s;
-  padding: 0;
-}
-.legend-collapse-btn:hover {
-  background: rgba(255,255,255,0.2);
-}
-.legend-items-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  align-items: center;
-}
-.legend-items-row .legend-item {
-  font-size: 12px;
-  display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #FDF0DC;
-  font-family: '宋体', SimSun, serif;
+  z-index: 8;
 }
-.legend-items-row .legend-color-box {
-  width: 12px;
-  height: 12px;
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--line);
   border-radius: 2px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 1px 1px rgba(0,0,0,0.2);
+  overflow: hidden;
+  background: rgba(255, 253, 248, 0.92);
+  backdrop-filter: blur(4px);
 }
-.legend-controls-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  justify-content: space-between;
-  border-top: 1px solid rgba(212,184,134,0.4);
-  padding-top: 8px;
-  margin-top: 2px;
+
+.seg-btn {
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s;
 }
-.cluster-selector-inline {
+
+.seg-btn + .seg-btn { border-left: 1px solid var(--line); }
+
+.seg-btn.active {
+  background: var(--ink);
+  color: #f6f2e8;
+}
+
+.tool-icon {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: rgba(255, 253, 248, 0.92);
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.18s, border-color 0.18s;
+}
+
+.tool-icon:hover { color: var(--seal); border-color: var(--seal); }
+
+/* ---------------- 聚类图例 ---------------- */
+.cluster-panel {
+  position: absolute;
+  top: 52px;
+  left: 16px;
+  z-index: 4;
+  width: 236px;
+  max-height: calc(100% - 120px);
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 8px;
-  font-size: 12px;
-  color: #FDF0DC;
-  background: rgba(0,0,0,0.3);
-  padding: 4px 12px;
-  border-radius: 24px;
-  flex: 1;
+  padding: 10px 12px;
+  background: rgba(255, 253, 248, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 14px 34px -26px rgba(36, 31, 26, 0.6);
+}
+
+.cp-head {
+  display: flex;
   justify-content: space-between;
-}
-.cluster-selector-inline select {
-  background: #2E241E;
-  color: #FDF0DC;
-  border: 1px solid #B89A6E;
-  border-radius: 20px;
-  padding: 4px 8px;
+  font-family: var(--serif);
   font-size: 12px;
-  font-family: monospace;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.cp-k { font-family: var(--sans); font-size: 10px; color: var(--muted); letter-spacing: 0.04em; }
+
+.cp-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 2px;
+}
+
+.cp-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.cp-item i { width: 7px; height: 7px; flex-shrink: 0; border-radius: 1px; }
+.cp-item span { overflow: hidden; text-overflow: ellipsis; }
+
+.cp-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.cp-metrics b { font-family: var(--serif); color: var(--ink); font-size: 11px; margin-left: 3px; }
+
+.cp-weights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 9.5px;
+  color: var(--ink-3);
+}
+
+.cp-weights span {
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  padding: 1px 5px;
+}
+
+.cp-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.cp-foot select {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: #fffefb;
+  font-size: 10.5px;
+  color: var(--ink-2);
+  padding: 0 4px;
+  outline: none;
+}
+
+.cp-evo {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--seal);
+  border-radius: 2px;
+  background: none;
+  color: var(--seal);
+  font-size: 10px;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+}
+
+.cp-evo:hover { background: var(--seal); color: #fff; }
+
+.legend-strip {
+  position: absolute;
+  left: 8px;
+  right: 6px;
+  bottom: 26px;
+  z-index: 7;
+  display: flex;
+  gap: 9px;
+  overflow: hidden;
+  padding: 3px 6px;
+  background: rgba(255, 253, 248, 0.86);
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  backdrop-filter: blur(4px);
+}
+
+.legend-strip::-webkit-scrollbar { display: none; }
+
+.ls-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  white-space: nowrap;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.ls-item i { width: 6px; height: 6px; border-radius: 1px; }
+
+.ls-arrow {
+  flex-shrink: 0;
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--ink-3);
   cursor: pointer;
 }
-.trend-btn-expanded {
-  background: #A67C52;
-  border: none;
-  border-radius: 24px;
-  padding: 6px 12px;
+
+.ls-arrow:hover { color: var(--seal); }
+
+/* ---------------- 审图号 ---------------- */
+.map-attribution {
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+  z-index: 6;
+  z-index: 6;
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  background: rgba(255, 253, 248, 0.7);
+  padding: 1px 5px;
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+/* ---------------- 悬浮信息 ---------------- */
+.map-tip {
+  position: fixed;
+  z-index: 80;
+  min-width: 168px;
+  padding: 10px 12px;
+  background: rgba(255, 253, 248, 0.98);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  box-shadow: 0 16px 40px -26px rgba(36, 31, 26, 0.7);
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+.tip-head {
+  font-family: var(--serif);
+  font-size: 13px;
+  color: var(--ink);
+  letter-spacing: 0.06em;
+  padding-bottom: 5px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.tip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  line-height: 1.7;
+}
+
+.tip-row span { color: var(--muted); }
+.tip-row b { font-weight: 500; color: var(--ink); }
+
+.tip-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 10px;
   cursor: pointer;
+}
+
+:deep(.tip-box) { font-family: var(--sans); }
+:deep(.tip-title) {
+  font-family: var(--serif);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: #241f1a;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid #ece4d4;
+}
+:deep(.tip-line) { display: flex; justify-content: space-between; gap: 16px; line-height: 1.7; }
+:deep(.tip-line span) { color: #9a8f80; }
+:deep(.tip-line b) { font-weight: 500; color: #241f1a; }
+
+/* ---------------- 演化弹窗 ---------------- */
+.evo-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s;
+  padding: 4vh 3vw;
+  background: rgba(28, 23, 19, 0.62);
+  backdrop-filter: blur(3px);
 }
-.trend-btn-expanded:hover {
-  background: #C48A5C;
+
+.evo-modal {
+  width: 100%;
+  max-width: 1180px;
+  height: 86vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
 }
-.legend-collapsed-btn {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  background: rgba(35, 25, 18, 0.85);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(212,184,134,0.5);
-  border-radius: 48px;
-  padding: 8px 16px;
+
+.evo-head {
+  flex-shrink: 0;
+  height: 56px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: #FDF0DC;
-  font-family: '宋体', SimSun, serif;
+  justify-content: space-between;
+  padding: 0 18px;
+  border-bottom: 2px solid #a9873f;
+  background: linear-gradient(180deg, #2b3c34 0%, #1e2a24 100%);
+}
+
+.evo-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--serif);
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  color: #f2e7ce;
+}
+
+.evo-title span {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  color: #bda67f;
+  letter-spacing: 0.04em;
+}
+
+.evo-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 18px 14px;
+  overflow: auto;
+}
+
+.evo-meta { font-size: 10.5px; color: var(--muted); letter-spacing: 0.04em; }
+.evo-loading { color: var(--seal); margin-left: 10px; }
+
+.evo-head .icon-btn {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: none;
+  color: #c8b48c;
   font-size: 13px;
   cursor: pointer;
-  transition: background 0.2s;
-  z-index: 40;
-  pointer-events: auto;
+  transition: color 0.18s, border-color 0.18s;
 }
-.legend-collapsed-btn:hover {
-  background: rgba(60, 40, 28, 0.9);
+
+.evo-head .icon-btn:hover { color: #e9cc90; border-color: #a9873f; }
+
+.evo-chart { flex: 1; min-height: 260px; width: 100%; }
+
+.evo-insights {
+  margin-top: 8px;
+  padding: 9px 12px;
+  background: #faf6ec;
+  border-left: 2px solid var(--seal);
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: var(--ink-2);
 }
-.collapsed-icon { font-size: 18px; }
-.collapsed-text { letter-spacing: 2px; }
-.trend-icon { width: 18px; height: 18px; display: block; }
 
-/* 演化分析模态框 */
-.evolution-modal {
-  position: fixed; top:0; left:0; width:100%; height:100%;
-  background: rgba(0,0,0,0.6); z-index: 2000;
-  display: flex; align-items: center; justify-content: center;
+.evo-insights p { margin: 0; }
+
+.evo-chains {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 6px 12px;
+  max-height: 150px;
+  overflow-y: auto;
 }
-.evolution-modal-content {
-  background: #FEF8EF; border-radius: 16px; width: 80%; height: 70%;
-  display: flex; flex-direction: column; border: 1px solid #C8AA7A;
+
+.evo-chain {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  background: #fffefb;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  min-width: 0;
 }
-.evolution-header {
-  background: #8B6E46; padding: 12px 20px; border-radius: 16px 16px 0 0;
-  display: flex; justify-content: space-between; color: white; font-weight: bold;
+
+.chain-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+
+.chain-name {
+  font-family: var(--serif);
+  font-size: 12px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.evolution-header .close { font-size: 24px; cursor: pointer; line-height: 1; }
-.evolution-body { flex:1; padding: 16px; display: flex; flex-direction: column; overflow: auto; }
-.evolution-chart { flex:1; min-height: 0; width: 100%; }
-.data-note { margin-top: 12px; text-align: center; font-size: 12px; color: #8B6E46; }
 
-/* 浮层 */
-.province-tip, .heritage-tip {
-  position: fixed;
-  background: rgba(40,28,20,0.95);
-  backdrop-filter: blur(8px);
-  border: 1px solid #D4B886;
-  border-radius: 16px;
-  padding: 12px 20px;
-  color: #F8F2E4;
-  font-family: '宋体', SimSun, serif;
-  z-index: 100;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.4);
-  pointer-events: auto;
-  min-width: 180px;
+.chain-meta {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
 }
-.tip-header { font-size: 16px; font-weight: bold; color: #FFE6B3; margin-bottom: 8px; border-bottom: 1px solid #A67C52; padding-bottom: 6px; }
-.tip-content { display: flex; flex-direction: column; gap: 6px; }
-.tip-content > div { display: flex; justify-content: space-between; }
-.tip-label { font-size: 12px; color: #E0D0B0; margin-right: 12px; }
-.tip-value { font-size: 24px; font-weight: bold; color: #F28C3C; }
-.tip-close { position: absolute; top: 6px; right: 10px; font-size: 16px; cursor: pointer; color: #C4A56C; }
 
-/* 审图号 */
-.map-attribution { position: absolute; bottom: 6px; left: 10px; background: rgba(0,0,0,0.35); padding: 2px 6px; border-radius: 10px; font-size: 8px; color: #E0D0B0; z-index: 20; backdrop-filter: blur(3px); pointer-events: none; }
+.chain-trend {
+  flex-shrink: 0;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  padding: 1px 7px;
+  border-radius: 1px;
+  color: #fff;
+}
 
-/* 过渡动画 */
-.legend-fade-enter-active, .legend-fade-leave-active { transition: opacity 0.2s ease, transform 0.2s ease; }
-.legend-fade-enter-from, .legend-fade-leave-to { opacity: 0; transform: translateX(-6px); }
+.chain-trend.stable { background: #7c7062; }
+.chain-trend.move { background: #4e6e5d; }
+.chain-trend.rise { background: #8b3a24; }
+.chain-trend.fall { background: #a2432b; }
+.chain-trend.gap { background: #a98a52; }
 
-/* 紧凑微调 */
-.compact .period-left, .compact .period-right { top: 60px; }
-.compact .period-left { width: 60px; }
-.compact .period-right { width: 85px; }
-.compact .period-btn { font-size: 9px; padding: 4px 2px; }
-.compact .reset-view-btn { padding: 6px 10px; font-size: 10px; bottom: 10px; right: 10px; }
+.evo-note {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
 
-/* 移动端响应式 */
-@media (max-width: 768px) {
-  .period-left, .period-right { width: 70px; }
-  .period-btn { font-size: 10px; }
-  .compact .period-left, .compact .period-right { width: 60px; }
-  .compact .period-btn { font-size: 8px; }
-  .evolution-modal-content { width: 95%; height: 80%; }
-  .compact .cluster-legend-compact { max-width: calc(100% - 20px); }
-  .compact .legend-items-grid { gap: 4px 8px; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
-  .compact .legend-item { font-size: 9px; }
-  .cluster-legend-expanded { max-width: 280px; }
-  .cluster-selector-inline span { display: none; }
+
+/* ---------------- 分省统计 ---------------- */
+.tool-text {
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: rgba(255, 253, 246, 0.92);
+  color: var(--ink-3);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
+}
+
+.tool-text:hover { border-color: #a2432b; color: #a2432b; }
+.tool-text.active { background: #a2432b; border-color: #a2432b; color: #fdf3e2; }
+
+.province-panel {
+  position: absolute;
+  left: 16px;
+  top: 52px;
+  z-index: 4;
+  width: 224px;
+  max-height: calc(100% - 120px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 8px;
+  background: rgba(255, 253, 246, 0.97);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  box-shadow: 0 14px 34px -26px rgba(36, 31, 26, 0.6);
+  backdrop-filter: blur(6px);
+}
+
+.pp-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line-soft);
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+}
+
+.pp-head b { font-family: var(--sans); font-size: 11px; color: var(--seal); letter-spacing: 0; }
+
+.pp-all {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  padding: 1px 2px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.pp-all:hover, .pp-all.active { color: var(--seal); }
+
+.pp-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-right: 2px;
+}
+
+.pp-item {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 3px 2px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink-2);
+  font-size: 10.5px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.pp-item:hover { background: var(--seal-soft); }
+.pp-item.active { color: var(--seal); background: rgba(162, 67, 43, 0.08); }
+
+.pp-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.pp-bar { height: 2px; background: rgba(141, 122, 95, 0.14); overflow: hidden; }
+
+.pp-bar i { display: block; height: 100%; background: linear-gradient(90deg, rgba(162, 67, 43, 0.35), #a2432b); }
+
+.pp-count { text-align: right; font-family: var(--serif); font-size: 11px; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.pp-item.active .pp-count { color: var(--seal); }
+
+.pp-note {
+  margin: 0;
+  padding-top: 5px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+@media (max-width: 1180px) {
+  .era-strip { right: 100px; }
+  .cluster-panel { width: 210px; }
 }
 </style>

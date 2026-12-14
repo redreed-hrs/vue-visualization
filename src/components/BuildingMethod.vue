@@ -184,10 +184,10 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted, computed, watch, reactive, nextTick } from 'vue'
-import axios from 'axios'
 import DanmakuCloud from './DanmakuCloud.vue'
 import PieChart from './PieChart.vue'
 import InteractiveSunburst from './InteractiveSunburst.vue'
+import { fetchChapters, fetchMessages as fetchMessagesApi, fetchSections, postMessage } from '../api'
 import bgImage from './images/afeb3710c9eab8728f22737ddad030b3.png'
 import menuIcon from './images/ico/模型工具.png'
 import leftArrow from './images/ico/向左-双箭头.png'
@@ -198,8 +198,6 @@ import goTopIcon from './images/ico/返回顶部.png'
 import catAudioUrl from './images/cat.mp3'   // 若无法导入，可使用 new URL('./images/cat.mp3', import.meta.url).href
 
 const emit = defineEmits(['close'])
-const API_BASE_URL = 'http://localhost:8081/api'
-const apiClient = axios.create({ baseURL: API_BASE_URL, timeout: 10000 })
 
 const activeTab = ref('author')
 const textMenuExpanded = ref(true)
@@ -239,52 +237,48 @@ const formatChapterName = (title) => { const parts = title.split(/\s+/); return 
 
 const loadChapters = async () => {
   try {
-    const res = await apiClient.get('/chapters')
-    chapters.value = res.data.sort((a,b)=>a.sort-b.sort)
+    const list = await fetchChapters()
+    chapters.value = list.sort((a, b) => a.sort - b.sort)
     if (chapters.value.length && !currentChapterId.value) {
       currentChapterId.value = chapters.value[0].id
       await loadSections(currentChapterId.value)
     }
-  } catch(e) { console.error(e) }
+  } catch (e) { console.error(e) }
 }
 const loadSections = async (id) => {
-  if(!id) return
+  if (!id) return
   sectionsLoading.value = true
   try {
-    const res = await apiClient.get(`/sections/${id}`)
-    currentSections.value = res.data.sort((a,b)=>a.sort-b.sort)
+    const list = await fetchSections(id)
+    currentSections.value = list.sort((a, b) => a.sort - b.sort)
     refreshPoem()
-  } catch(e) { currentSections.value = [] }
+  } catch (e) { currentSections.value = [] }
   finally { sectionsLoading.value = false }
 }
 const selectChapter = async (id) => {
-  if(currentChapterId.value === id) return
+  if (currentChapterId.value === id) return
   currentChapterId.value = id
   await loadSections(id)
   activeTab.value = 'text'
-  if(window.innerWidth<=768) showAllChapters.value = false
+  if (window.innerWidth <= 768) showAllChapters.value = false
 }
 const fetchMessages = async () => {
   loadingMessages.value = true
   try {
-    const res = await apiClient.get('/messages/recent', { params: { limit: 50 } })
-    messages.value = res.data
-  } catch(e) { messages.value = [] }
+    messages.value = await fetchMessagesApi(50)
+  } catch (e) { messages.value = [] }
   finally { loadingMessages.value = false }
 }
 const submitMessage = async () => {
   const content = messageContent.value.trim()
-  if(!content) return
+  if (!content) return
   sending.value = true
   try {
-    const params = new URLSearchParams()
-    params.append('nickname', messageNickname.value.trim() || '无名匠')
-    params.append('content', content)
-    await apiClient.post('/messages', params)
+    await postMessage(messageNickname.value.trim() || '无名匠', content)
     messageContent.value = ''
     await fetchMessages()
-    if(messageStream.value) setTimeout(()=>messageStream.value.scrollTop = messageStream.value.scrollHeight, 100)
-  } catch(e) { alert('留言失败') }
+    if (messageStream.value) setTimeout(() => messageStream.value.scrollTop = messageStream.value.scrollHeight, 100)
+  } catch (e) { alert('留言失败') }
   finally { sending.value = false }
 }
 const switchTab = (tab) => {
