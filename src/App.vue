@@ -1,12 +1,11 @@
 <template>
   <div class="app">
     <HelloWorld v-if="showSplash" @close="showSplash = false" />
-    <BuildingMethod v-else-if="showBuildingMethod" @close="showBuildingMethod = false" />
 
     <template v-else>
       <!-- ============ 顶栏 ============ -->
       <header class="topbar">
-        <button class="brand" type="button" @click="showBuildingMethod = true" title="进入《营造法式》数字阅读">
+        <button class="brand" type="button" @click="cloudVisible = true" title="打开时空名录">
           <span class="brand-mark" aria-hidden="true"><i>木</i><i>览</i><i>青</i><i>数</i></span>
           <span class="brand-text">
             <b>木览青数</b>
@@ -15,6 +14,8 @@
         </button>
 
         <h1 class="topbar-title">基于加权 K-Means++ 的古建筑遗产时空聚类与演化分析</h1>
+
+        <button class="topbar-link" type="button" @click="cloudVisible = true">时空名录</button>
 
         <div class="topbar-meta">
           <span class="live-dot"></span>
@@ -339,6 +340,7 @@
     </Teleport>
 
     <UnifiedChat mode="modal" v-model:visible="aiChatVisible" />
+    <HeritageCloud v-model:visible="cloudVisible" />
   </div>
 </template>
 
@@ -348,7 +350,7 @@ import LineChart from './components/LineChart.vue'
 import BarChart from './components/BarChart.vue'
 import Amap3DMap from './components/Amap3DMap.vue'
 import HelloWorld from './components/HelloWorld.vue'
-import BuildingMethod from './components/BuildingMethod.vue'
+import HeritageCloud from './components/HeritageCloud.vue'
 import UnifiedChat from './components/UnifiedChat.vue'
 import officialHeritageCounts from './components/js/officialHeritageCounts.json'
 import dynastyCountMap from './components/js/dynastyData.json'
@@ -369,7 +371,7 @@ const timeTimer = setInterval(updateTime, 1000)
 
 /* ---------------- 全屏视图切换 ---------------- */
 const showSplash = ref(true)
-const showBuildingMethod = ref(false)
+const cloudVisible = ref(false)
 const aiChatVisible = ref(false)
 const openAIChat = () => { aiChatVisible.value = true }
 
@@ -1763,6 +1765,23 @@ onUnmounted(() => {
   letter-spacing: 0.26em;
 }
 .topbar-meta { position: relative; z-index: 1; color: #c8b48c; }
+.topbar-link {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid rgba(233, 204, 144, 0.45);
+  border-radius: 2px;
+  background: rgba(162, 67, 43, 0.28);
+  color: #f2e7ce;
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.topbar-link:hover { background: #a2432b; border-color: #e9cc90; }
 .live-dot { background: #e0b16a; box-shadow: 0 0 0 3px rgba(224, 177, 106, 0.18); }
 .topbar-clock { color: #efe3c8; }
 .topbar-seal {

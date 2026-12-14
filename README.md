@@ -13,7 +13,7 @@
 | 右上 | 营造 AI 助手（可点击的提问卡片 + 结构化回答） | `POST /api/ai/chat` |
 | 右下 | 聚类画像概览（轮廓系数、DBI、18 个簇双列全展示） | `/api/heritage/clusters` |
 | 放大视图 | 财政折线、3D 地图（聚类图例 + 时空演化）、省份柱状图、聚类画像网格 | `/api/heritage/evolution` |
-| 合入页 | 《营造法式》数字阅读 + 留言 | `/api/chapters`、`/api/sections/:id`、`/api/messages` |
+| 时空名录 | 公元年份时间轴 + 朝代段 + 3D 文保点名称球（拖动旋转、换一批） | `/api/heritage/by-period` |
 
 视觉规范见 `src/style.css` 顶部的设计令牌：宣纸 `#efe5cf`、卡片 `#fbf6e9`、墨 `#2b2118`、
 朱砂 `#a2432b`、描金 `#b0894a`、墨绿 `#25362f`、2px 圆角；标题用宋体、数据用无衬线，数字启用 `tabular-nums`。
@@ -30,8 +30,8 @@ src/
 │  ├─ Amap3DMap.vue          3D 地图：朝代点云、聚类着色、演化弹窗
 │  ├─ AiAnswer.vue           AI 结构化答复渲染（标题/摘要/事实卡/段落/追问）
 │  ├─ UnifiedChat.vue        嵌入 + 弹窗双模式对话
-│  ├─ BarChart.vue/LineChart.vue/PieChart.vue/InteractiveSunburst.vue/DanmakuCloud.vue
-│  ├─ BuildingMethod.vue     《营造法式》数字阅读页
+│  ├─ BarChart.vue/LineChart.vue
+│  ├─ HeritageCloud.vue      时空名录：年份滑杆 + 3D 文保点名称球
 │  └─ js/                    中国地图 GeoJSON 与图表汇总数据
 └─ App.vue                   仪表盘布局与卡片交互
 ```

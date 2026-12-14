@@ -31,14 +31,3 @@ export const askAi = (message, history = []) =>
   http.post('/ai/chat', { message, history }, { timeout: 90000 }).then((res) => res.data)
 
 export const fetchAiStatus = () => http.get('/ai/status').then((res) => res.data)
-
-/** 《营造法式》数字阅读 */
-export const fetchChapters = () => http.get('/chapters').then((res) => res.data)
-
-export const fetchSections = (chapterId) => http.get(`/sections/${chapterId}`).then((res) => res.data)
-
-export const fetchMessages = (limit = 50) =>
-  http.get('/messages/recent', { params: { limit } }).then((res) => res.data)
-
-export const postMessage = (nickname, content) =>
-  http.post('/messages', new URLSearchParams({ nickname, content })).then((res) => res.data)
