@@ -1,0 +1,245 @@
+import banpo from './banpo.jpg'
+import chenci from './chenci.jpg'
+import chengde from './chengde.jpg'
+import chengyang from './chengyang.jpg'
+import dayanta from './dayanta.jpg'
+import feilaifeng from './feilaifeng.jpg'
+import foguang from './foguang.jpg'
+import leshan from './leshan.jpg'
+import mogao from './mogao.jpg'
+import nanchan from './nanchan.jpg'
+import potala from './potala.jpg'
+import qufu from './qufu.jpg'
+import shaolin from './shaolin.jpg'
+import songzanlin from './songzanlin.jpg'
+import suzhou from './suzhou.jpg'
+import tiantan from './tiantan.jpg'
+import tulou from './tulou.jpg'
+import yungang from './yungang.jpg'
+
+/**
+ * 实景照片均取自 Wikimedia Commons，仅作教学展示。
+ * 具体作者与许可请在 file 对应的 Commons 文件页查看（sourceUrl）。
+ */
+export const HERITAGE_PHOTOS = {
+  banpo: {
+    src: banpo,
+    title: '半坡遗址出土陶器',
+    place: '陕西 · 西安',
+    caption: '新石器时代仰韶文化，半坡遗址出土的彩陶器物。',
+    file: 'Banpo_bowl.jpg'
+  },
+  chenci: {
+    src: chenci,
+    title: '陈家祠',
+    place: '广东 · 广州',
+    caption: '岭南祠堂建筑，木雕、石雕、砖雕与陶塑集于一体。',
+    file: 'Chen_Clan_Ancestral_Hall_2025.06_03.jpg'
+  },
+  chengde: {
+    src: chengde,
+    title: '避暑山庄',
+    place: '河北 · 承德',
+    caption: '清代皇家园林，湖洲、洲岛与借景手法相融。',
+    file: 'Chengde_Mountain_Resort_4.jpg'
+  },
+  chengyang: {
+    src: chengyang,
+    title: '程阳永济桥',
+    place: '广西 · 三江',
+    caption: '侗族风雨桥，木构廊桥与楼亭结合的营造杰作。',
+    file: 'Chengyang_Yongji_wind-and-rain_bridge.jpg'
+  },
+  dayanta: {
+    src: dayanta,
+    title: '大雁塔',
+    place: '陕西 · 西安',
+    caption: '唐代楼阁式砖塔，古都长安的地标。',
+    file: 'Giant_Wild_Goose_2.jpg'
+  },
+  feilaifeng: {
+    src: feilaifeng,
+    title: '飞来峰造像',
+    place: '浙江 · 杭州',
+    caption: '江南石窟造像代表，五代至元代造像荟萃。',
+    file: 'Buddha_carvings_in_Feilai_Feng_Caves.jpg'
+  },
+  foguang: {
+    src: foguang,
+    title: '佛光寺东大殿',
+    place: '山西 · 五台',
+    caption: '现存规模最大的唐代木构建筑之一，斗栱雄大、出檐深远。',
+    file: 'Foguang_Temple_9.JPG'
+  },
+  leshan: {
+    src: leshan,
+    title: '乐山大佛',
+    place: '四川 · 乐山',
+    caption: '依山开凿的唐代摩崖石刻造像，通高七十余米。',
+    file: 'Leshan_Buddha_Statue_View.JPG'
+  },
+  mogao: {
+    src: mogao,
+    title: '莫高窟',
+    place: '甘肃 · 敦煌',
+    caption: '丝绸之路上的石窟艺术宝库。',
+    file: 'Mogao_Caves.jpg'
+  },
+  nanchan: {
+    src: nanchan,
+    title: '南禅寺大殿',
+    place: '山西 · 五台',
+    caption: '现存最早的唐代木构建筑之一，建于唐建中三年（782）。',
+    file: 'Nanchan_Temple_1.JPG'
+  },
+  potala: {
+    src: potala,
+    title: '布达拉宫',
+    place: '西藏 · 拉萨',
+    caption: '依红山而建的高原宫堡式建筑群。',
+    file: 'Potala_Palace_-_Lhasa,_Tibet_-_40836627685.jpg'
+  },
+  qufu: {
+    src: qufu,
+    title: '曲阜孔庙',
+    place: '山东 · 曲阜',
+    caption: '中国古代规模最大的孔庙建筑群，官式建筑典范。',
+    file: 'Qufu_Confucian_Temple_49189-Qufu_(49055643376).jpg'
+  },
+  shaolin: {
+    src: shaolin,
+    title: '少林寺',
+    place: '河南 · 登封',
+    caption: '嵩山脚下禅宗祖庭，常住院、塔林等古建成群。',
+    file: 'Shaolin_Temple_(10199415716).jpg'
+  },
+  songzanlin: {
+    src: songzanlin,
+    title: '噶丹·松赞林寺',
+    place: '云南 · 香格里拉',
+    caption: '滇西北藏传佛教寺院建筑群，依山层叠。',
+    file: 'Songzanlin_Monastery_front_area_2.JPG'
+  },
+  suzhou: {
+    src: suzhou,
+    title: '拙政园',
+    place: '江苏 · 苏州',
+    caption: '江南园林代表，水石相映、廊桥曲折。',
+    file: "Humble_Administrator's_Garden_in_Suzhou,_China_(2015)_-_11.JPG"
+  },
+  tiantan: {
+    src: tiantan,
+    title: '天坛',
+    place: '北京',
+    caption: '明清皇家祭天礼制建筑群，祈年殿与圜丘是其核心。',
+    file: 'Temple_of_Heaven-Pekin-Beijing-China5685.JPG'
+  },
+  tulou: {
+    src: tulou,
+    title: '田螺坑土楼群',
+    place: '福建 · 南靖',
+    caption: '客家土楼，“四菜一汤”式聚落布局，防御与聚居合一。',
+    file: 'Snail_pit_tulou.jpg'
+  },
+  yungang: {
+    src: yungang,
+    title: '云冈石窟',
+    place: '山西 · 大同',
+    caption: '北魏皇家石窟，中西文化交流的佛教造像群。',
+    file: 'Yungang2.jpg'
+  }
+}
+
+const PHOTO_ORDER = [
+  'foguang', 'potala', 'tulou', 'suzhou', 'yungang', 'mogao',
+  'dayanta', 'qufu', 'tiantan', 'chenci', 'chengyang', 'chengde',
+  'leshan', 'feilaifeng', 'nanchan', 'shaolin', 'songzanlin', 'banpo'
+]
+
+export const PHOTO_LIST = [
+  ...PHOTO_ORDER,
+  ...Object.keys(HERITAGE_PHOTOS).filter((key) => !PHOTO_ORDER.includes(key))
+].map((key) => {
+  const photo = HERITAGE_PHOTOS[key]
+  return {
+    ...photo,
+    sourceUrl: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(photo.file.replace(/ /g, '_'))}`
+  }
+})
+
+/** 聚类 ID → 代表性实景照片（按省域、类型与时代挑选） */
+export const CLUSTER_PHOTO_KEYS = {
+  3: 'foguang',
+  12: 'suzhou',
+  14: 'dayanta',
+  5: 'qufu',
+  10: 'banpo',
+  16: 'songzanlin',
+  17: 'chengde',
+  11: 'tulou',
+  6: 'banpo',
+  15: 'leshan',
+  0: 'chenci',
+  7: 'shaolin',
+  9: 'feilaifeng',
+  1: 'banpo',
+  2: 'banpo',
+  13: 'mogao',
+  8: 'potala',
+  4: 'yungang'
+}
+
+export const PROVINCE_PHOTO_KEYS = {
+  北京: 'tiantan',
+  天津: 'tiantan',
+  河北: 'chengde',
+  山西: 'foguang',
+  内蒙古: 'yungang',
+  辽宁: 'chengde',
+  吉林: 'chengde',
+  黑龙江: 'chengde',
+  上海: 'suzhou',
+  江苏: 'suzhou',
+  浙江: 'feilaifeng',
+  安徽: 'suzhou',
+  福建: 'tulou',
+  江西: 'suzhou',
+  山东: 'qufu',
+  河南: 'shaolin',
+  湖北: 'qufu',
+  湖南: 'qufu',
+  广东: 'chenci',
+  广西: 'chengyang',
+  海南: 'chenci',
+  重庆: 'leshan',
+  四川: 'leshan',
+  贵州: 'chengyang',
+  云南: 'songzanlin',
+  西藏: 'potala',
+  陕西: 'dayanta',
+  甘肃: 'mogao',
+  青海: 'potala',
+  宁夏: 'dayanta',
+  新疆: 'mogao'
+}
+
+const findPhoto = (key) => HERITAGE_PHOTOS[key] || HERITAGE_PHOTOS.foguang
+
+export const clusterPhoto = (cluster) =>
+  HERITAGE_PHOTOS[CLUSTER_PHOTO_KEYS[cluster?.clusterId]] || HERITAGE_PHOTOS.foguang
+
+export const provincePhoto = (province) => findPhoto(PROVINCE_PHOTO_KEYS[String(province || '').replace(/[省市]$/, '')])
+
+export const pointPhoto = (point) => {
+  const period = point?.period || ''
+  if (period === '旧石器时代' || period === '新石器时代') return HERITAGE_PHOTOS.banpo
+  const type = point?.type || ''
+  if (type.includes('石窟') || type.includes('石刻')) {
+    const province = String(point?.province || '')
+    if (['甘肃', '新疆', '宁夏'].some((p) => province.startsWith(p))) return HERITAGE_PHOTOS.mogao
+    if (['浙江', '江苏', '上海'].some((p) => province.startsWith(p))) return HERITAGE_PHOTOS.feilaifeng
+    if (['四川', '重庆', '云南', '贵州'].some((p) => province.startsWith(p))) return HERITAGE_PHOTOS.leshan
+    return HERITAGE_PHOTOS.yungang
+  }
+  return provincePhoto(point?.province)
+}

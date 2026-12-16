@@ -11,13 +11,15 @@
 | 中部 | 中国古建筑保护单位 3D 分布图（顶部朝代轴、朝代/聚类切换、审图号左下角） | `/api/heritage/by-period`、`/api/heritage/enhanced-clusters`、`/api/heritage/clusters` |
 | 中下 | 各朝代保护单位分布（20 个时代柱状图） | 本地朝代 JSON |
 | 右上 | 营造 AI 助手（可点击的提问卡片 + 结构化回答） | `POST /api/ai/chat` |
-| 右下 | 聚类画像概览（轮廓系数、DBI、18 个簇双列全展示） | `/api/heritage/clusters` |
+| 右下 | 聚类画像概览（轮廓系数、DBI、18 个簇照片缩略图） | `/api/heritage/clusters` |
 | 放大视图 | 财政折线、3D 地图（聚类图例 + 时空演化）、省份柱状图、聚类画像网格 | `/api/heritage/evolution` |
-| 时空名录 | 公元年份时间轴 + 朝代段 + 3D 文保点名称球（拖动旋转、换一批） | `/api/heritage/by-period` |
+| 时空名录 | 公元年份时间轴 + 朝代段 + 3D 文保点名称球（拖动旋转、换一批），详情附实景参考 | `/api/heritage/by-period` |
+| 实景长廊 / 聚类画像 | 18 幅实景灯箱；18 簇胶片条 + 大图画像 + 12 维特征权重 | 本地照片资源 + `/api/heritage/clusters` |
 
 视觉规范见 `src/style.css` 顶部的设计令牌：宣纸 `#efe5cf`、卡片 `#fbf6e9`、墨 `#2b2118`、
 朱砂 `#a2432b`、描金 `#b0894a`、墨绿 `#25362f`、2px 圆角；标题用宋体、数据用无衬线，数字启用 `tabular-nums`。
 顶栏远山与卡片云纹分别取自 `src/assets/mountains.svg`、`src/assets/cloud.svg`。
+实景照片位于 `src/assets/photos/`，来源与文件名见 `src/assets/photos/index.js`（Wikimedia Commons 开放许可，仅作教学展示）。
 
 
 ## 关键目录
@@ -31,8 +33,10 @@ src/
 │  ├─ AiAnswer.vue           AI 结构化答复渲染（标题/摘要/事实卡/段落/追问）
 │  ├─ UnifiedChat.vue        嵌入 + 弹窗双模式对话
 │  ├─ BarChart.vue/LineChart.vue
-│  ├─ HeritageCloud.vue      时空名录：年份滑杆 + 3D 文保点名称球
+│  ├─ HeritageCloud.vue      时空名录：年份滑杆 + 3D 文保点名称球 + 实景参考
+│  ├─ HeritageGallery.vue    国保实景长廊：瀑布流 + 灯箱
 │  └─ js/                    中国地图 GeoJSON 与图表汇总数据
+└─ assets/photos/            18 幅实景照片与簇/省份映射
 └─ App.vue                   仪表盘布局与卡片交互
 ```
 

@@ -15,6 +15,7 @@
 
         <h1 class="topbar-title">基于加权 K-Means++ 的古建筑遗产时空聚类与演化分析</h1>
 
+        <button class="topbar-link" type="button" @click="galleryVisible = true">实景长廊</button>
         <button class="topbar-link" type="button" @click="cloudVisible = true">时空名录</button>
 
         <div class="topbar-meta">
@@ -79,8 +80,11 @@
               <div class="cluster-mini">
                 <button v-for="(cluster, index) in clusterProfiles" :key="cluster.clusterId" type="button"
                   class="cluster-mini-row" :title="`${cluster.clusterName} · ${cluster.dominantType} · ${cluster.size} 处`"
-                  @click="openExpand('clusterReport')">
-                  <i :style="{ backgroundColor: clusterColor(index) }"></i>
+                  @click="openClusterReport(cluster.clusterId)">
+                  <span class="cm-thumb">
+                    <img :src="clusterPhoto(cluster).src" :alt="`${cluster.clusterName} 实景`" loading="lazy" />
+                    <em :style="{ backgroundColor: clusterColor(index) }"></em>
+                  </span>
                   <span class="cm-name">{{ cluster.clusterName }}</span>
                   <span class="cm-size">{{ cluster.size }}</span>
                 </button>
@@ -171,20 +175,90 @@
                 <span v-for="feature in clusterFeatureWeights" :key="feature.name" class="metric-item weight">
                   <i>{{ feature.name }}</i><b>{{ (feature.weight * 100).toFixed(0) }}%</b>
                 </span>
+                <button class="cluster-gallery-link" type="button" @click="galleryVisible = true">实景长廊 →</button>
               </div>
-              <div class="cluster-grid">
-                <article v-for="(cluster, index) in clusterProfiles" :key="cluster.clusterId" class="cluster-card">
-                  <header class="cluster-card-head">
-                    <span class="cluster-swatch" :style="{ backgroundColor: clusterColor(index) }"></span>
-                    <span class="cluster-card-name" :title="cluster.clusterName">{{ cluster.clusterName }}</span>
-                    <span class="cluster-card-share">{{ cluster.size }} 处 · {{ cluster.share }}%</span>
-                  </header>
-                  <p class="cluster-card-line"><i>主导</i>{{ cluster.dominantType }} · {{ cluster.dominantEra }} · {{ cluster.dominantFunction }}</p>
-                  <p class="cluster-card-line"><i>分布</i>{{ (cluster.provinces || []).join('、') || '—' }}（半径 {{ Math.round(cluster.radiusKm) }} km）</p>
-                  <p class="cluster-card-line"><i>代表</i>{{ (cluster.samples || []).join('、') || '—' }}</p>
-                </article>
+              <div class="cluster-showcase">
+                <div class="cluster-filmstrip">
+                  <button
+                    v-for="(cluster, index) in clusterProfiles"
+                    :key="cluster.clusterId"
+                    type="button"
+                    class="cluster-chip"
+                    :class="{ active: cluster.clusterId === activeClusterId }"
+                    @click="activeClusterId = cluster.clusterId"
+                  >
+                    <span class="cluster-chip-photo">
+                      <img :src="clusterPhoto(cluster).src" :alt="`${cluster.clusterName} 实景参考：${clusterPhoto(cluster).title}`" loading="lazy" />
+                      <em :style="{ backgroundColor: clusterColor(index) }"></em>
+                    </span>
+                    <span class="cluster-chip-text">
+                      <b>{{ cluster.clusterName }}</b>
+                      <i>{{ cluster.size }} 处 · {{ cluster.dominantType }}</i>
+                    </span>
+                  </button>
+                </div>
+
+                <section v-if="activeCluster" class="cluster-portrait">
+                  <div class="cluster-portrait-photo" :style="{ backgroundImage: `url(${clusterPhoto(activeCluster).src})` }">
+                    <div class="cluster-portrait-shade"></div>
+                    <div class="cluster-portrait-caption">
+                      <span class="cluster-portrait-kicker">CLUSTER {{ String(activeCluster.clusterId).padStart(2, '0') }} · 实景画像</span>
+                      <h2>{{ activeCluster.clusterName }}</h2>
+                      <p>{{ activeCluster.dominantType }} · {{ activeCluster.dominantEra }} · {{ activeCluster.dominantFunction }}</p>
+                    </div>
+                    <span class="cluster-portrait-credit">
+                      {{ clusterPhoto(activeCluster).title }} · {{ clusterPhoto(activeCluster).place }} · 图片来源：Wikimedia Commons
+                    </span>
+                  </div>
+
+                  <div class="cluster-portrait-info">
+                    <div class="cluster-portrait-figures">
+                      <div class="cluster-figure">
+                        <i>占比</i><b>{{ Number(activeCluster.share).toFixed(2) }}<small>%</small></b>
+                      </div>
+                      <div class="cluster-figure">
+                        <i>半径</i><b>{{ Math.round(activeCluster.radiusKm) }}<small>km</small></b>
+                      </div>
+                      <div class="cluster-figure">
+                        <i>世界遗产</i><b>{{ activeCluster.worldHeritageCount || 0 }}<small>处</small></b>
+                      </div>
+                    </div>
+
+                    <div class="cluster-fact">
+                      <i>分布省域</i>
+                      <div class="cluster-province-tags">
+                        <span v-for="province in activeCluster.provinces" :key="province">{{ province }}</span>
+                      </div>
+                    </div>
+
+                    <div class="cluster-fact">
+                      <i>代表遗产点</i>
+                      <ol class="cluster-sample-list">
+                        <li v-for="(sample, sIndex) in activeCluster.samples" :key="sample">
+                          <span>{{ String(sIndex + 1).padStart(2, '0') }}</span>{{ sample }}
+                        </li>
+                      </ol>
+                    </div>
+
+                    <div class="cluster-weights">
+                      <i>12 维特征权重</i>
+                      <div class="cluster-weight-list">
+                        <span v-for="feature in allFeatureWeights" :key="feature.name" class="cluster-weight-row">
+                          <em>{{ feature.name }}</em>
+                          <b><i :style="{ width: `${(feature.weight / maxFeatureWeight) * 100}%` }"></i></b>
+                          <small>{{ (feature.weight * 100).toFixed(1) }}</small>
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="cluster-portrait-notes">
+                      <span>{{ activeCluster.region }}文化大区</span>
+                      <span>共 {{ activeCluster.size }} 处国保单位</span>
+                    </div>
+                  </div>
+                </section>
               </div>
-              <p class="source">算法：分层空间约束 · 加权 K-Means++（β = 3，12 维时空特征，8 个营造文化大区）</p>
+              <p class="source">算法：分层空间约束 · 加权 K-Means++（β = 3，12 维时空特征，8 个营造文化大区） · 实景图为地域与形制的对照参考</p>
             </div>
 
             <div v-else-if="expandType === 'dynastyTimeline'" class="expand-fill dynasty-expand">
@@ -276,6 +350,9 @@
         <div class="modal modal-xl">
           <header class="modal-head">
             <div class="modal-title">
+              <span class="province-photo-chip" :title="`${provincePhoto(currentProvince).title} · 实景参考`">
+                <img :src="provincePhoto(currentProvince).src" :alt="`${provincePhoto(currentProvince).title} 实景参考`" />
+              </span>
               {{ currentProvince }}<span class="modal-sub">保护单位名录 · 共 {{ filteredProvinceList.length }} 处</span>
             </div>
             <div class="modal-tools">
@@ -341,6 +418,7 @@
 
     <UnifiedChat mode="modal" v-model:visible="aiChatVisible" />
     <HeritageCloud v-model:visible="cloudVisible" />
+    <HeritageGallery v-model:visible="galleryVisible" />
   </div>
 </template>
 
@@ -351,12 +429,14 @@ import BarChart from './components/BarChart.vue'
 import Amap3DMap from './components/Amap3DMap.vue'
 import HelloWorld from './components/HelloWorld.vue'
 import HeritageCloud from './components/HeritageCloud.vue'
+import HeritageGallery from './components/HeritageGallery.vue'
 import UnifiedChat from './components/UnifiedChat.vue'
 import officialHeritageCounts from './components/js/officialHeritageCounts.json'
 import dynastyCountMap from './components/js/dynastyData.json'
 import yearlyBudgetData from './components/js/yearlyBudgetData.json'
 import allBudgetProvinces from './components/js/allBudgetProvinces.json'
 import { fetchClusteringReport, fetchProvinceDetail } from './api'
+import { clusterPhoto, provincePhoto } from './assets/photos'
 
 /* ---------------- 顶栏时钟 ---------------- */
 const currentDate = ref('')
@@ -372,6 +452,7 @@ const timeTimer = setInterval(updateTime, 1000)
 /* ---------------- 全屏视图切换 ---------------- */
 const showSplash = ref(true)
 const cloudVisible = ref(false)
+const galleryVisible = ref(false)
 const aiChatVisible = ref(false)
 const openAIChat = () => { aiChatVisible.value = true }
 
@@ -468,6 +549,12 @@ const financeData = {
 const clusterReport = ref(null)
 const clusterLoading = ref(false)
 const clusterProfiles = computed(() => clusterReport.value?.clusters || [])
+const activeClusterId = ref(null)
+const activeCluster = computed(() =>
+  clusterProfiles.value.find((cluster) => cluster.clusterId === activeClusterId.value) ||
+  clusterProfiles.value[0] ||
+  null
+)
 const clusterMetrics = computed(() => {
   const metrics = clusterReport.value?.metrics
   if (!metrics) return []
@@ -478,6 +565,10 @@ const clusterMetrics = computed(() => {
   ]
 })
 const clusterFeatureWeights = computed(() => (clusterReport.value?.featureWeights || []).slice(0, 4))
+const allFeatureWeights = computed(() => clusterReport.value?.featureWeights || [])
+const maxFeatureWeight = computed(() =>
+  Math.max(0.0001, ...allFeatureWeights.value.map((feature) => feature.weight || 0))
+)
 const CLUSTER_COLORS = ['#8c6239', '#4e6e5d', '#9c4a32', '#5a6b7b', '#b0894e', '#6e5a73', '#7a7b4f', '#a65e4a', '#3f5e63', '#8e6e8a']
 const clusterColor = (index) => CLUSTER_COLORS[index % CLUSTER_COLORS.length]
 
@@ -486,6 +577,9 @@ const loadClusterReport = async () => {
   clusterLoading.value = true
   try {
     clusterReport.value = await fetchClusteringReport(16)
+    if (activeClusterId.value === null && clusterReport.value?.clusters?.length) {
+      activeClusterId.value = clusterReport.value.clusters[0].clusterId
+    }
   } catch (error) {
     console.error('聚类画像加载失败', error)
   } finally {
@@ -513,6 +607,10 @@ const openExpand = (type) => {
   if (type === 'clusterReport') loadClusterReport()
 }
 const closeExpand = () => { expandVisible.value = false }
+const openClusterReport = (clusterId) => {
+  if (clusterId !== undefined && clusterId !== null) activeClusterId.value = clusterId
+  openExpand('clusterReport')
+}
 
 /* ---------------- 营建脉络 ---------------- */
 const timelineEras = [
@@ -1088,7 +1186,7 @@ onUnmounted(() => {
 
 .cluster-mini-row {
   display: grid;
-  grid-template-columns: 6px minmax(0, 1fr) 26px;
+  grid-template-columns: 22px minmax(0, 1fr) 24px;
   align-items: center;
   gap: 6px;
   padding: 0 2px;
@@ -1105,6 +1203,33 @@ onUnmounted(() => {
 .cluster-mini-row:hover { background: var(--seal-soft); color: var(--ink); }
 
 .cluster-mini-row i { width: 6px; height: 6px; border-radius: 1px; }
+
+.cm-thumb {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 15px;
+  overflow: hidden;
+  border: 1px solid rgba(170, 145, 104, 0.45);
+  border-radius: 1px;
+  background: #d8c7a8;
+}
+
+.cm-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.9);
+}
+
+.cm-thumb em {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+}
 
 .cm-name {
   white-space: nowrap;
@@ -1171,6 +1296,25 @@ onUnmounted(() => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.province-photo-chip {
+  align-self: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 32px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1px;
+  background: #d8c7a8;
+}
+
+.province-photo-chip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.92);
 }
 
 .modal-sub {
@@ -1323,6 +1467,359 @@ onUnmounted(() => {
   width: 28px;
   color: var(--muted);
   letter-spacing: 0.04em;
+}
+
+.cluster-gallery-link {
+  margin-left: auto;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 1px;
+  background: #fffdf5;
+  font-family: var(--serif);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--seal);
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+
+.cluster-gallery-link:hover {
+  background: var(--seal);
+  border-color: var(--seal);
+  color: #fff;
+}
+
+.cluster-showcase {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cluster-filmstrip {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cluster-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0 0 5px;
+  border: 1px solid var(--line-soft);
+  background: #fffefb;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+}
+
+.cluster-chip:hover {
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+
+.cluster-chip.active {
+  border-color: var(--seal);
+  box-shadow: 0 0 0 1px var(--seal), 0 8px 18px -14px rgba(162, 67, 43, 0.6);
+}
+
+.cluster-chip-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 46px;
+  overflow: hidden;
+  background: #2a3a33;
+}
+
+.cluster-chip-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.9);
+  transition: transform 0.4s;
+}
+
+.cluster-chip:hover .cluster-chip-photo img,
+.cluster-chip.active .cluster-chip-photo img { transform: scale(1.08); }
+
+.cluster-chip-photo em {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+}
+
+.cluster-chip-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 6px;
+  min-width: 0;
+}
+
+.cluster-chip-text b {
+  font-family: var(--serif);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cluster-chip.active .cluster-chip-text b { color: var(--seal); }
+
+.cluster-chip-text i {
+  font-style: normal;
+  font-size: 8.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cluster-portrait {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  border: 1px solid var(--line);
+  background: #fffefb;
+  overflow: hidden;
+}
+
+.cluster-portrait-photo {
+  position: relative;
+  min-height: 220px;
+  background-color: #1b2622;
+  background-size: cover;
+  background-position: center;
+}
+
+.cluster-portrait-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 16, 13, 0.12) 0%, rgba(10, 16, 13, 0.06) 40%, rgba(10, 16, 13, 0.86) 100%);
+}
+
+.cluster-portrait-caption {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 42px;
+  color: #f6ecd6;
+}
+
+.cluster-portrait-kicker {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  color: #e2b56f;
+}
+
+.cluster-portrait-caption h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+}
+
+.cluster-portrait-caption p {
+  margin: 8px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #e6d8bc;
+}
+
+.cluster-portrait-credit {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 14px;
+  font-size: 9px;
+  color: rgba(246, 236, 214, 0.62);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cluster-portrait-info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #fffefb, #faf4e6);
+}
+
+.cluster-portrait-figures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.cluster-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cluster-figure i {
+  font-style: normal;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.cluster-figure b {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.cluster-figure small {
+  margin-left: 3px;
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.cluster-fact i {
+  display: block;
+  margin-bottom: 7px;
+  font-style: normal;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.cluster-province-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cluster-province-tags span {
+  padding: 3px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 1px;
+  background: #fff;
+  font-family: var(--serif);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.cluster-sample-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cluster-sample-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--serif);
+  font-size: 12px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cluster-sample-list li span {
+  flex-shrink: 0;
+  font-family: var(--sans);
+  font-size: 9px;
+  color: var(--gold);
+}
+
+.cluster-weights > i {
+  display: block;
+  margin-bottom: 7px;
+  font-style: normal;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.cluster-weight-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 14px;
+}
+
+.cluster-weight-row {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 26px;
+  align-items: center;
+  gap: 5px;
+}
+
+.cluster-weight-row em {
+  font-style: normal;
+  font-size: 9px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cluster-weight-row b {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: #eadfca;
+  overflow: hidden;
+}
+
+.cluster-weight-row b i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #c8a25e, #a2432b);
+}
+
+.cluster-weight-row small {
+  font-size: 8.5px;
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cluster-portrait-notes {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
+@media (max-width: 1180px) {
+  .cluster-filmstrip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
 /* ================= 营建脉络 ================= */
@@ -1678,7 +2175,8 @@ onUnmounted(() => {
   .cluster-stats { gap: 10px; padding-bottom: 6px; }
   .cluster-stats b { font-size: 12px; }
   .cluster-mini { column-gap: 10px; }
-  .cluster-mini-row { font-size: 9px; grid-template-columns: 5px minmax(0, 1fr) 22px; gap: 5px; }
+  .cluster-mini-row { font-size: 9px; grid-template-columns: 20px minmax(0, 1fr) 22px; gap: 5px; }
+  .cm-thumb { width: 20px; height: 13px; }
   .cm-size { font-size: 10px; }
 }
 

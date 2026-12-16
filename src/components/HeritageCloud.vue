@@ -69,6 +69,13 @@
 
             <div v-if="selectedWord" class="hc-detail">
               <button type="button" class="hc-detail-close" @click="selectedWord = null">✕</button>
+              <img
+                v-if="selectedPhoto"
+                class="hc-detail-photo"
+                :src="selectedPhoto.src"
+                :alt="`${selectedPhoto.title} 实景参考`"
+              />
+              <span v-if="selectedPhoto" class="hc-detail-credit">实景参考 · {{ selectedPhoto.title }} · {{ selectedPhoto.place }}</span>
               <b>{{ selectedWord.name }}</b>
               <p>{{ selectedWord.period || '—' }} · {{ selectedWord.province || '—' }}</p>
               <p>{{ selectedWord.type || '—' }}<template v-if="selectedWord.batch"> · {{ selectedWord.batch }}</template></p>
@@ -108,6 +115,7 @@
 <script setup>
 import { ref, computed, watch, onBeforeUnmount, nextTick } from 'vue'
 import { fetchByPeriod } from '../api'
+import { pointPhoto } from '../assets/photos'
 
 const props = defineProps({
   visible: { type: Boolean, default: false }
@@ -181,6 +189,7 @@ const words = ref([])
 const edges = ref([])
 const selectedWord = ref(null)
 const selectedKey = ref('')
+const selectedPhoto = computed(() => (selectedWord.value ? pointPhoto(selectedWord.value) : null))
 
 const shortProvince = (name) => String(name || '')
   .replace(/维吾尔自治区$/, '')
@@ -751,12 +760,33 @@ onBeforeUnmount(stopLoop)
   position: absolute;
   left: 16px;
   bottom: 40px;
-  max-width: 300px;
+  width: 250px;
+  max-width: calc(100% - 32px);
   padding: 10px 14px 10px 12px;
   background: rgba(251, 246, 233, 0.96);
   border-left: 2px solid #a2432b;
   box-shadow: 0 14px 34px -22px rgba(0, 0, 0, 0.8);
   color: #4d3d2b;
+}
+
+.hc-detail-photo {
+  display: block;
+  width: 100%;
+  height: 104px;
+  margin-bottom: 5px;
+  object-fit: cover;
+  border: 1px solid rgba(170, 145, 104, 0.45);
+}
+
+.hc-detail-credit {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 9px;
+  line-height: 1.5;
+  color: #8d7a5f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hc-detail b {
