@@ -665,12 +665,25 @@ const initChart = () => {
       label: {
         show: props.expanded,
         color: '#5b4934',
-        fontSize: 10,
+        fontSize: 11,
+        fontWeight: 600,
         fontFamily: 'Songti SC, SimSun, serif',
-        distance: 0
+        distance: 0,
+        textBorderColor: 'rgba(251,246,233,0.95)',
+        textBorderWidth: 3
       },
       itemStyle: { color: '#dcc7a1', areaColor: '#dcc7a1', borderColor: '#a98f63', borderWidth: 0.8, opacity: 1 },
-      emphasis: { label: { show: true, color: '#a2432b', distance: 0 }, itemStyle: { color: '#e8d6ae', areaColor: '#e8d6ae' } },
+      emphasis: {
+        label: {
+          show: true,
+          color: '#a2432b',
+          distance: 0,
+          fontWeight: 600,
+          textBorderColor: 'rgba(251,246,233,0.95)',
+          textBorderWidth: 3
+        },
+        itemStyle: { color: '#e8d6ae', areaColor: '#e8d6ae' }
+      },
       regions: [{
         name: '南海诸岛',
         height: 0.05,

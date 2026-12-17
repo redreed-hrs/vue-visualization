@@ -5,6 +5,8 @@ import chengyang from './chengyang.jpg'
 import dayanta from './dayanta.jpg'
 import feilaifeng from './feilaifeng.jpg'
 import foguang from './foguang.jpg'
+import hemudu from './hemudu.jpg'
+import hongshan from './hongshan.jpg'
 import leshan from './leshan.jpg'
 import mogao from './mogao.jpg'
 import nanchan from './nanchan.jpg'
@@ -15,6 +17,7 @@ import songzanlin from './songzanlin.jpg'
 import suzhou from './suzhou.jpg'
 import tiantan from './tiantan.jpg'
 import tulou from './tulou.jpg'
+import yinxu from './yinxu.jpg'
 import yungang from './yungang.jpg'
 
 /**
@@ -165,13 +168,38 @@ export const HERITAGE_PHOTOS = {
     place: '山西 · 大同',
     caption: '北魏皇家石窟，中西文化交流的佛教造像群。',
     file: 'Yungang2.jpg'
+  },
+  hemudu: {
+    src: hemudu,
+    glyph: '灶',
+    title: '河姆渡文化陶灶',
+    place: '浙江 · 余姚',
+    caption: '新石器时代河姆渡文化陶灶，河姆渡遗址出土，现藏浙江省博物馆。',
+    file: 'Pottery_stove_from_the_Hemudu_culture(Neolithic)_in_Zhejiang_Museum.JPG'
+  },
+  hongshan: {
+    src: hongshan,
+    glyph: '龙',
+    title: '红山文化玉猪龙',
+    place: '辽宁 · 朝阳',
+    caption: '新石器时代红山文化玉猪龙，红山先民礼制与信仰的象征。',
+    file: 'Cultura_di_hongshan_(neolitico),_oggetto_rituale_zhulong_(dragone-maiale)_in_nefrite,_da_lianing,_3500_ac._ca.JPG'
+  },
+  yinxu: {
+    src: yinxu,
+    glyph: '殷',
+    title: '殷墟世界文化遗产碑',
+    place: '河南 · 安阳',
+    caption: '商代晚期都城遗址，甲骨文与青铜文明的重要见证。',
+    file: 'Yinxu_Royal_Tombs_(53565240593).jpg'
   }
 }
 
 const PHOTO_ORDER = [
   'foguang', 'potala', 'tulou', 'suzhou', 'yungang', 'mogao',
   'dayanta', 'qufu', 'tiantan', 'chenci', 'chengyang', 'chengde',
-  'leshan', 'feilaifeng', 'nanchan', 'shaolin', 'songzanlin', 'banpo'
+  'leshan', 'feilaifeng', 'nanchan', 'shaolin', 'songzanlin', 'banpo',
+  'hemudu', 'hongshan', 'yinxu'
 ]
 
 export const PHOTO_LIST = [
@@ -191,16 +219,16 @@ export const CLUSTER_PHOTO_KEYS = {
   12: 'suzhou',
   14: 'dayanta',
   5: 'qufu',
-  10: 'banpo',
+  10: 'hemudu',
   16: 'songzanlin',
   17: 'chengde',
   11: 'tulou',
-  6: 'banpo',
+  6: 'yinxu',
   15: 'leshan',
   0: 'chenci',
   7: 'shaolin',
   9: 'feilaifeng',
-  1: 'banpo',
+  1: 'hongshan',
   2: 'banpo',
   13: 'mogao',
   8: 'potala',

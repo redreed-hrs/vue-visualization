@@ -14,7 +14,7 @@
 | 右下 | 聚类画像概览（轮廓系数、DBI、18 个簇照片缩略图） | `/api/heritage/clusters` |
 | 放大视图 | 财政折线、3D 地图（聚类图例 + 时空演化）、省份柱状图、聚类画像网格 | `/api/heritage/evolution` |
 | 时空名录 | 公元年份时间轴 + 朝代段 + 3D 文保点名称球（拖动旋转、换一批），详情附实景参考 | `/api/heritage/by-period` |
-| 实景长廊 / 聚类画像 | 国风图录版式（竖排题签、矿物竖条、照片设色 + 纸纹 + 笔触字印）；18 簇胶片条 + 大图画像 + 12 维特征权重 | 本地照片资源 + `/api/heritage/clusters` |
+| 实景长廊 / 聚类画像 | 国风图录版式（竖排题签、矿物竖条、照片设色 + 纸纹 + 笔触字印）；18 簇独立照片的横向长卷 + 卷轴抽开动效 + 大图画像 + 12 维特征权重 | 本地照片资源 + `/api/heritage/clusters` |
 | 算法图谱 | K-Means++ 四步流程；特征权重极坐标、簇规模玫瑰图、半径×规模气泡图、跨朝代演化热力与洞见 | `/api/heritage/clusters`、`/api/heritage/evolution` |
 
 视觉规范见 `src/style.css` 顶部的设计令牌：宣纸 `#efe5cf`、卡片 `#fbf6e9`、墨 `#2b2118`、
@@ -38,7 +38,7 @@ src/
 │  ├─ HeritageGallery.vue    国保实景长廊：国风图录 + 灯箱
 │  ├─ ClusterAtlas.vue       加权 K-Means++ 算法图谱（极坐标/玫瑰/气泡/演化热力）
 │  └─ js/                    中国地图 GeoJSON 与图表汇总数据
-└─ assets/photos/            18 幅实景照片与簇/省份映射
+└─ assets/photos/            21 幅实景照片与簇/省份映射（聚类每簇独立）
 └─ App.vue                   仪表盘布局与卡片交互
 ```
 

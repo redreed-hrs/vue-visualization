@@ -180,7 +180,7 @@
                 <button class="cluster-gallery-link" type="button" @click="galleryVisible = true">实景长廊 →</button>
               </div>
               <div class="cluster-showcase">
-                <div class="cluster-filmstrip">
+                <div ref="filmstripEl" class="cluster-filmstrip" @wheel.prevent="onFilmstripWheel">
                   <button
                     v-for="(cluster, index) in clusterProfiles"
                     :key="cluster.clusterId"
@@ -202,27 +202,41 @@
                 </div>
 
                 <section v-if="activeCluster" class="cluster-portrait">
-                  <div class="cluster-portrait-photo" :style="{ '--hero-tone': clusterColor(activeClusterIndex) }">
-                    <img
-                      class="cluster-portrait-img"
-                      :src="clusterPhoto(activeCluster).src"
-                      :alt="`${activeCluster.clusterName} 实景参考：${clusterPhoto(activeCluster).title}`"
-                    />
-                    <span class="cluster-portrait-wash"></span>
-                    <span class="cluster-portrait-grain"></span>
-                    <span class="cluster-portrait-patch" aria-hidden="true">
-                      <img :src="brushPatch" alt="" />
-                      <b>{{ clusterPhoto(activeCluster).glyph }}</b>
-                    </span>
-                    <div class="cluster-portrait-shade"></div>
-                    <div class="cluster-portrait-caption">
-                      <span class="cluster-portrait-kicker">CLUSTER {{ String(activeCluster.clusterId).padStart(2, '0') }} · 实景画像</span>
-                      <h2>{{ activeCluster.clusterName }}</h2>
-                      <p>{{ activeCluster.dominantType }} · {{ activeCluster.dominantEra }} · {{ activeCluster.dominantFunction }}</p>
+                  <div
+                    class="cluster-portrait-photo"
+                    :style="{ '--hero-tone': clusterColor(activeClusterIndex) }"
+                    @wheel.prevent="onPortraitWheel"
+                  >
+                    <div :key="scrollRevealKey" class="cluster-scroll-sheet">
+                      <img
+                        class="cluster-portrait-img"
+                        :src="clusterPhoto(activeCluster).src"
+                        :alt="`${activeCluster.clusterName} 实景参考：${clusterPhoto(activeCluster).title}`"
+                      />
+                      <span class="cluster-portrait-wash"></span>
+                      <span class="cluster-portrait-grain"></span>
+                      <span class="cluster-portrait-patch" aria-hidden="true">
+                        <img :src="brushPatch" alt="" />
+                        <b>{{ clusterPhoto(activeCluster).glyph }}</b>
+                      </span>
+                      <div class="cluster-portrait-shade"></div>
+                      <div class="cluster-portrait-caption">
+                        <span class="cluster-portrait-kicker">CLUSTER {{ String(activeCluster.clusterId).padStart(2, '0') }} · 实景画像</span>
+                        <h2>{{ activeCluster.clusterName }}</h2>
+                        <p>{{ activeCluster.dominantType }} · {{ activeCluster.dominantEra }} · {{ activeCluster.dominantFunction }}</p>
+                      </div>
+                      <span class="cluster-portrait-credit">
+                        {{ clusterPhoto(activeCluster).title }} · {{ clusterPhoto(activeCluster).place }} · 图片来源：Wikimedia Commons
+                      </span>
                     </div>
-                    <span class="cluster-portrait-credit">
-                      {{ clusterPhoto(activeCluster).title }} · {{ clusterPhoto(activeCluster).place }} · 图片来源：Wikimedia Commons
-                    </span>
+                    <i class="cluster-rod left" aria-hidden="true"></i>
+                    <i class="cluster-rod right" aria-hidden="true"></i>
+                    <button class="cluster-scroll-btn prev" type="button" title="上一簇" @click.stop="prevCluster">‹</button>
+                    <button class="cluster-scroll-btn next" type="button" title="下一簇" @click.stop="nextCluster">›</button>
+                    <div class="cluster-scroll-meta">
+                      <span>{{ String(activeClusterIndex + 1).padStart(2, '0') }} / {{ String(clusterProfiles.length).padStart(2, '0') }}</span>
+                      <small>滚轮翻卷</small>
+                    </div>
                   </div>
 
                   <div class="cluster-portrait-info">
@@ -438,7 +452,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import LineChart from './components/LineChart.vue'
 import BarChart from './components/BarChart.vue'
 import Amap3DMap from './components/Amap3DMap.vue'
@@ -577,6 +591,44 @@ const activeClusterIndex = computed(() => {
   const index = clusterProfiles.value.findIndex((cluster) => cluster.clusterId === activeCluster.value?.clusterId)
   return index >= 0 ? index : 0
 })
+const filmstripEl = ref(null)
+const scrollRevealKey = ref(0)
+let lastScrollWheelAt = 0
+
+const scrollFilmToActive = async () => {
+  await nextTick()
+  const chip = filmstripEl.value?.querySelector('.cluster-chip.active')
+  chip?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+}
+
+watch(activeClusterId, () => {
+  scrollRevealKey.value += 1
+  scrollFilmToActive()
+})
+
+const stepCluster = (direction) => {
+  if (!clusterProfiles.value.length) return
+  const count = clusterProfiles.value.length
+  const next = ((activeClusterIndex.value + direction) % count + count) % count
+  activeClusterId.value = clusterProfiles.value[next].clusterId
+}
+const prevCluster = () => stepCluster(-1)
+const nextCluster = () => stepCluster(1)
+
+const onPortraitWheel = (event) => {
+  const now = Date.now()
+  if (now - lastScrollWheelAt < 450) return
+  const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX
+  if (!delta) return
+  lastScrollWheelAt = now
+  stepCluster(delta > 0 ? 1 : -1)
+}
+
+const onFilmstripWheel = (event) => {
+  if (!filmstripEl.value) return
+  const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX
+  filmstripEl.value.scrollLeft += delta
+}
 const clusterMetrics = computed(() => {
   const metrics = clusterReport.value?.metrics
   if (!metrics) return []
@@ -1527,9 +1579,26 @@ onUnmounted(() => {
 
 .cluster-filmstrip {
   flex-shrink: 0;
-  display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
   gap: 6px;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #b0894e #eee2cc;
+}
+
+.cluster-filmstrip::-webkit-scrollbar { height: 6px; }
+.cluster-filmstrip::-webkit-scrollbar-track { background: #eee2cc; }
+.cluster-filmstrip::-webkit-scrollbar-thumb { background: #b0894e; border-radius: 3px; }
+
+.cluster-filmstrip::-webkit-scrollbar-thumb:hover { background: #a2432b; }
+
+.cluster-chip {
+  flex: 0 0 112px;
+  scroll-snap-align: center;
 }
 
 .cluster-chip {
@@ -1559,7 +1628,7 @@ onUnmounted(() => {
   position: relative;
   display: block;
   width: 100%;
-  height: 46px;
+  height: 54px;
   overflow: hidden;
   background: #2a3a33;
 }
@@ -1658,6 +1727,89 @@ onUnmounted(() => {
   min-height: 220px;
   overflow: hidden;
   background-color: #1b2622;
+}
+
+.cluster-scroll-sheet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  animation: clusterScrollOpen 0.95s cubic-bezier(0.22, 0.75, 0.25, 1) both;
+}
+
+.cluster-scroll-sheet .cluster-portrait-img {
+  animation: clusterScrollDrift 11s ease-out both;
+}
+
+@keyframes clusterScrollOpen {
+  0% { clip-path: inset(0 100% 0 0); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes clusterScrollDrift {
+  0% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+.cluster-rod {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  z-index: 5;
+  width: 9px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #352414, #96703f 34%, #deb978 53%, #684626 76%, #2b1c0f);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 0 2px rgba(255, 235, 200, 0.35);
+  pointer-events: none;
+}
+
+.cluster-rod.left { left: 7px; }
+.cluster-rod.right { right: 7px; }
+
+.cluster-scroll-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 6;
+  width: 30px;
+  height: 42px;
+  transform: translateY(-50%);
+  border: 1px solid rgba(233, 204, 144, 0.5);
+  background: rgba(18, 25, 21, 0.45);
+  color: #f6ecd6;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(2px);
+  transition: background 0.18s, border-color 0.18s;
+}
+
+.cluster-scroll-btn.prev { left: 20px; }
+.cluster-scroll-btn.next { right: 20px; }
+.cluster-scroll-btn:hover { background: rgba(162, 67, 43, 0.85); border-color: #e9cc90; }
+
+.cluster-scroll-meta {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 4px 8px;
+  border: 1px solid rgba(233, 204, 144, 0.28);
+  background: rgba(14, 21, 17, 0.42);
+  color: #f6ecd6;
+  font-family: var(--serif);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  backdrop-filter: blur(2px);
+}
+
+.cluster-scroll-meta small {
+  font-family: var(--sans);
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  color: #d2bc94;
 }
 
 .cluster-portrait-img {
@@ -1942,7 +2094,7 @@ onUnmounted(() => {
 }
 
 @media (max-width: 1180px) {
-  .cluster-filmstrip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cluster-chip { flex-basis: 102px; }
 }
 
 /* ================= 营建脉络 ================= */

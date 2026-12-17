@@ -5,7 +5,7 @@
         <header class="hg-head">
           <div class="hg-title">
             国保实景长廊
-            <span>十八帧山河 · 以图为引 · 以数为证</span>
+            <span>{{ PHOTO_LIST.length }} 帧山河 · 以图为引 · 以数为证</span>
           </div>
           <div class="hg-head-tools">
             <span class="hg-count">{{ PHOTO_LIST.length }} 幅 · Wikimedia Commons</span>
@@ -27,7 +27,7 @@
               <span class="hg-rail-top" aria-hidden="true">❖</span>
               <h2>国保实景图录</h2>
               <span class="hg-rail-line"></span>
-              <small>十八帧</small>
+              <small>{{ PHOTO_LIST.length }} 帧</small>
               <span class="hg-rail-seal">木览青数</span>
             </aside>
 
