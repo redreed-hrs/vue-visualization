@@ -164,7 +164,7 @@ const props = defineProps({
 /* ---------------- 常量 ---------------- */
 const CLUSTER_K = 16
 const EVOLUTION_K = 4
-const MAX_DISPLAY_POINTS = 360
+const MAX_DISPLAY_POINTS = 300
 const PERIODS = [
   '旧石器时代', '新石器时代', '夏', '商', '西周', '战国', '秦', '汉',
   '三国', '晋', '南北朝', '隋', '唐', '五代', '宋', '辽', '金', '元', '明', '清'
@@ -174,11 +174,11 @@ const CLUSTER_PALETTE = [
   '#7A7B4F', '#A65E4A', '#3F5E63', '#8E6E8A', '#9B7B5A', '#556B4F',
   '#7C5B4E', '#5F7285', '#A87443', '#4F5F55', '#8A5B63', '#6B6A4A'
 ]
-const MARKER_ALTITUDE = 0.55
+const MARKER_ALTITUDE = 1
 const markerSizes = () => (
   props.expanded
-    ? { ring: 12.5, dot: 5.2 }
-    : { ring: 9, dot: 4.2 }
+    ? { ring: 9, dot: 4 }
+    : { ring: 6.5, dot: 3 }
 )
 
 /**
@@ -200,7 +200,7 @@ const buildMarkerLayers = (points, colorFor, opacityFor = () => 1) => {
     ring.push({
       ...shared,
       itemStyle: {
-        opacity: opacity * 0.72
+        opacity: opacity * 0.58
       }
     })
     dot.push({
@@ -209,7 +209,7 @@ const buildMarkerLayers = (points, colorFor, opacityFor = () => 1) => {
         color: colorFor(point),
         opacity,
         borderColor: '#fffdf5',
-        borderWidth: 0.9
+        borderWidth: 0.7
       }
     })
   })
@@ -231,7 +231,7 @@ const markerSeries = (ringData, dotData) => {
       itemStyle: {
         color: 'rgba(255,247,228,0.02)',
         borderColor: '#e2b56f',
-        borderWidth: 1.3
+        borderWidth: 1
       },
       emphasis: { itemStyle: { borderColor: '#e2b56f', opacity: 1 } }
     },
@@ -659,7 +659,7 @@ const initChart = () => {
       map: 'china',
       shading: 'color',
       regionHeight: 0,
-      boxHeight: 2,
+      boxHeight: 0.8,
       left: props.expanded ? (clusterMode.value ? '0%' : '-4%') : '-4%',
       top: props.expanded ? '-12%' : '-4%',
       label: {
@@ -667,10 +667,10 @@ const initChart = () => {
         color: '#5b4934',
         fontSize: 10,
         fontFamily: 'Songti SC, SimSun, serif',
-        distance: 8
+        distance: 0
       },
       itemStyle: { color: '#dcc7a1', areaColor: '#dcc7a1', borderColor: '#a98f63', borderWidth: 0.8, opacity: 1 },
-      emphasis: { label: { show: true, color: '#a2432b' }, itemStyle: { color: '#e8d6ae', areaColor: '#e8d6ae' } },
+      emphasis: { label: { show: true, color: '#a2432b', distance: 0 }, itemStyle: { color: '#e8d6ae', areaColor: '#e8d6ae' } },
       regions: [{
         name: '南海诸岛',
         height: 0.05,
