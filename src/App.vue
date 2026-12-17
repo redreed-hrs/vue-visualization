@@ -108,7 +108,7 @@
                           </span>
                           <span class="cf-main">
                             <b>{{ cluster.clusterName }}</b>
-                            <i>{{ cluster.dominantType }} · {{ cluster.dominantEra }} · 半径 {{ Math.round(cluster.radiusKm) }} km</i>
+                            <i>{{ cluster.dominantType }} · {{ cluster.dominantEra }} · 覆盖半径 {{ Math.round(cluster.radiusKm) }} km</i>
                           </span>
                           <span class="cf-size">{{ cluster.size }}</span>
                         </div>
@@ -293,8 +293,8 @@
                       <div class="cluster-figure">
                         <i>占比</i><b>{{ Number(activeCluster.share).toFixed(2) }}<small>%</small></b>
                       </div>
-                      <div class="cluster-figure">
-                        <i>半径</i><b>{{ Math.round(activeCluster.radiusKm) }}<small>km</small></b>
+                      <div class="cluster-figure" title="簇质心到簇内最远遗产点的距离">
+                        <i>覆盖半径</i><b>{{ Math.round(activeCluster.radiusKm) }}<small>km</small></b>
                       </div>
                       <div class="cluster-figure">
                         <i>世界遗产</i><b>{{ activeCluster.worldHeritageCount || 0 }}<small>处</small></b>

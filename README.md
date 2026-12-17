@@ -15,7 +15,7 @@
 | 放大视图 | 财政折线、3D 地图（聚类图例 + 时空演化）、省份柱状图、聚类画像网格 | `/api/heritage/evolution` |
 | 时空名录 | 公元年份时间轴 + 朝代段 + 3D 文保点名称球（拖动旋转、换一批），详情附实景参考 | `/api/heritage/by-period` |
 | 实景长廊 / 聚类画像 | 国风图录版式（竖排题签、矿物竖条、照片设色 + 纸纹 + 笔触字印）；18 簇独立照片的横向长卷 + 卷轴抽开动效 + 拖拽 3D 转动 + 12 维特征权重 | 本地照片资源 + `/api/heritage/clusters` |
-| 算法图谱 | K-Means++ 四步流程；特征权重极坐标、簇规模玫瑰图、半径×规模气泡图、跨朝代演化热力与洞见 | `/api/heritage/clusters`、`/api/heritage/evolution` |
+| 算法图谱 | K-Means++ 四步流程；特征权重极坐标、簇规模玫瑰图、覆盖半径×规模气泡图、跨朝代演化热力与洞见 | `/api/heritage/clusters`、`/api/heritage/evolution` |
 
 视觉规范见 `src/style.css` 顶部的设计令牌：宣纸 `#efe5cf`、卡片 `#fbf6e9`、墨 `#2b2118`、
 朱砂 `#a2432b`、描金 `#b0894a`、墨绿 `#25362f`、2px 圆角；标题用宋体、数据用无衬线，数字启用 `tabular-nums`。

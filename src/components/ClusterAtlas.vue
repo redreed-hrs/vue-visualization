@@ -68,11 +68,11 @@
 
               <section class="atlas-card">
                 <header class="atlas-card-head">
-                  <h3>半径 × 规模 · 气泡</h3>
+                  <h3>覆盖半径 × 规模 · 气泡</h3>
                   <span>气泡大小 = 世界遗产数</span>
                 </header>
                 <div ref="bubbleEl" class="atlas-chart atlas-chart-bubble"></div>
-                <p class="atlas-note">横轴为簇半径、纵轴为簇规模；仅标注规模前 6 簇，其余可悬停查看；右侧“时空演化”可继续查看跨朝代聚类链。</p>
+                <p class="atlas-note">横轴为簇覆盖半径（质心到簇内最远成员的距离）、纵轴为簇规模；仅标注规模前 6 簇，其余可悬停查看；右侧“时空演化”可继续查看跨朝代聚类链。</p>
               </section>
             </div>
 
@@ -347,13 +347,13 @@ const renderBubbleChart = () => {
       trigger: 'item',
       formatter: (params) => {
         const [radius, size, heritage, share] = params.value
-        return `<b>${params.name}</b><br/>半径 ${Number(radius).toFixed(0)} km<br/>簇规模 ${size} 处<br/>世界遗产 ${heritage} 处<br/>占比 ${Number(share).toFixed(2)}%`
+        return `<b>${params.name}</b><br/>覆盖半径 ${Number(radius).toFixed(0)} km<br/>簇规模 ${size} 处<br/>世界遗产 ${heritage} 处<br/>占比 ${Number(share).toFixed(2)}%`
       }
     },
     grid: { left: 50, right: 18, top: 30, bottom: 38 },
     xAxis: {
       type: 'value',
-      name: '半径 km',
+      name: '覆盖半径 km',
       nameTextStyle: { color: '#9a876b', fontSize: 9 },
       axisLabel: { color: '#9a876b', fontSize: 9 },
       axisLine: { lineStyle: { color: '#d8c7a8' } },
