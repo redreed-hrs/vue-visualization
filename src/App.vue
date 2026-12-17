@@ -78,17 +78,58 @@
                   <i>{{ metric.label }}</i><b>{{ metric.value }}</b>
                 </span>
               </div>
-              <div class="cluster-mini">
-                <button v-for="(cluster, index) in clusterProfiles" :key="cluster.clusterId" type="button"
-                  class="cluster-mini-row" :title="`${cluster.clusterName} · ${cluster.dominantType} · ${cluster.size} 处`"
-                  @click="openClusterReport(cluster.clusterId)">
-                  <span class="cm-thumb">
-                    <img :src="clusterPhoto(cluster).src" :alt="`${cluster.clusterName} 实景`" loading="lazy" />
-                    <em :style="{ backgroundColor: clusterColor(index) }"></em>
+              <div
+                class="cluster-ticker"
+                :class="{ paused: clusterTickerPaused }"
+                @mouseenter="clusterTickerPaused = true"
+                @mouseleave="clusterTickerPaused = false"
+              >
+                <div class="cluster-ticker-head">
+                  <span class="ticker-live"><i></i>自动巡览</span>
+                  <span class="ticker-progress">
+                    {{ String(clusterTickerIndex + 1).padStart(2, '0') }} / {{ String(clusterProfiles.length).padStart(2, '0') }} · 点击卡片翻面
                   </span>
-                  <span class="cm-name">{{ cluster.clusterName }}</span>
-                  <span class="cm-size">{{ cluster.size }}</span>
-                </button>
+                </div>
+                <div class="cluster-ticker-viewport">
+                  <div class="cluster-ticker-track" :style="{ transform: `translateY(-${clusterTickerIndex * 66}px)` }">
+                    <div
+                      v-for="(cluster, index) in clusterProfiles"
+                      :key="cluster.clusterId"
+                      class="cluster-flip-card"
+                      :class="{ active: index === clusterTickerIndex }"
+                      @click="selectClusterCard(index)"
+                    >
+                      <div class="cluster-flip-inner">
+                        <div class="cluster-flip-face front">
+                          <span class="cf-thumb">
+                            <img :src="clusterPhoto(cluster).src" :alt="`${cluster.clusterName} 实景`" loading="lazy" />
+                            <em :style="{ backgroundColor: clusterColor(index) }"></em>
+                            <b>{{ clusterPhoto(cluster).glyph }}</b>
+                          </span>
+                          <span class="cf-main">
+                            <b>{{ cluster.clusterName }}</b>
+                            <i>{{ cluster.dominantType }} · {{ cluster.dominantEra }} · 半径 {{ Math.round(cluster.radiusKm) }} km</i>
+                          </span>
+                          <span class="cf-size">{{ cluster.size }}</span>
+                        </div>
+                        <div class="cluster-flip-face back">
+                          <span class="cf-back-name">{{ cluster.clusterName }}</span>
+                          <span class="cf-back-meta">
+                            {{ cluster.dominantType }} · {{ cluster.dominantEra }} · {{ cluster.dominantFunction }}
+                          </span>
+                          <span class="cf-back-sample">
+                            代表：{{ (cluster.samples || []).slice(0, 2).join('、') || '—' }}
+                          </span>
+                          <button
+                            class="cf-open"
+                            type="button"
+                            @click.stop="openClusterReport(cluster.clusterId)"
+                          >展开画像 →</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </template>
           </div>
@@ -629,6 +670,44 @@ const onFilmstripWheel = (event) => {
   const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX
   filmstripEl.value.scrollLeft += delta
 }
+
+/* ---------------- 聚类概览：纵向轮播卡片 ---------------- */
+const clusterTickerIndex = ref(0)
+const clusterTickerPaused = ref(false)
+let clusterTickerTimer = null
+
+const stopClusterTicker = () => {
+  if (clusterTickerTimer) {
+    clearInterval(clusterTickerTimer)
+    clusterTickerTimer = null
+  }
+}
+
+const startClusterTicker = () => {
+  stopClusterTicker()
+  clusterTickerTimer = setInterval(() => {
+    if (clusterTickerPaused.value || document.hidden) return
+    if (!clusterProfiles.value.length) return
+    clusterTickerIndex.value = (clusterTickerIndex.value + 1) % clusterProfiles.value.length
+  }, 2600)
+}
+
+const selectClusterCard = (index) => {
+  clusterTickerIndex.value = index
+}
+
+watch(clusterProfiles, (list) => {
+  stopClusterTicker()
+  if (!list.length) {
+    clusterTickerIndex.value = 0
+    return
+  }
+  if (clusterTickerIndex.value >= list.length) clusterTickerIndex.value = 0
+  startClusterTicker()
+}, { immediate: true })
+
+onUnmounted(stopClusterTicker)
+
 const clusterMetrics = computed(() => {
   const metrics = clusterReport.value?.metrics
   if (!metrics) return []
@@ -1229,8 +1308,9 @@ onUnmounted(() => {
 }
 
 .cluster-stats {
-  flex-shrink: 0;
+  flex: 0 0 auto;
   display: flex;
+  align-items: center;
   gap: 14px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--line-soft);
@@ -1322,6 +1402,239 @@ onUnmounted(() => {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+
+.cluster-ticker {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cluster-ticker-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.ticker-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--serif);
+  letter-spacing: 0.08em;
+  color: var(--seal);
+}
+
+.ticker-live i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--seal);
+  box-shadow: 0 0 0 2px rgba(162, 67, 43, 0.15);
+  animation: clusterTickerPulse 1.2s ease-in-out infinite;
+}
+
+.cluster-ticker.paused .ticker-live i {
+  animation-play-state: paused;
+  opacity: 0.35;
+}
+
+@keyframes clusterTickerPulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+.ticker-progress {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cluster-ticker-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  perspective: 900px;
+}
+
+.cluster-ticker-track {
+  transition: transform 0.55s cubic-bezier(0.2, 0.75, 0.25, 1);
+  will-change: transform;
+}
+
+.cluster-flip-card {
+  height: 66px;
+  cursor: pointer;
+  outline: none;
+}
+
+.cluster-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.68s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.cluster-flip-card.active .cluster-flip-inner { transform: rotateY(180deg); }
+
+.cluster-flip-face {
+  position: absolute;
+  inset: 2px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  background: #fffefb;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 5px 12px -10px rgba(60, 40, 15, 0.45);
+}
+
+.cluster-flip-card:hover .cluster-flip-face.front { border-color: var(--gold); }
+
+.cf-thumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 58px;
+  height: 40px;
+  overflow: hidden;
+  border: 1px solid rgba(170, 145, 104, 0.45);
+  background: #d8c7a8;
+}
+
+.cf-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.3) saturate(0.6) contrast(1.05) brightness(0.84);
+}
+
+.cf-thumb em {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+}
+
+.cf-thumb b {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(255, 235, 200, 0.55);
+  background: rgba(157, 61, 41, 0.9);
+  color: #fdf1dc;
+  font-family: 'STKaiti', 'KaiTi', 'Kaiti SC', var(--serif);
+  font-size: 9px;
+  line-height: 1;
+}
+
+.cf-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cf-main b {
+  font-family: var(--serif);
+  font-size: 11.5px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cf-main i {
+  font-style: normal;
+  font-size: 8.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cf-size {
+  flex-shrink: 0;
+  font-family: var(--serif);
+  font-size: 15px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.cluster-flip-face.back {
+  transform: rotateY(180deg);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 86px 6px 10px;
+  border-color: var(--gold);
+  background: linear-gradient(135deg, #fbf6e9, #f1e3ca);
+  box-shadow: inset 3px 0 0 var(--seal), 0 8px 18px -12px rgba(60, 40, 15, 0.55);
+}
+
+.cf-back-name {
+  max-width: 100%;
+  font-family: var(--serif);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cf-back-meta,
+.cf-back-sample {
+  max-width: 100%;
+  font-size: 8.5px;
+  line-height: 1.35;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cf-back-meta { color: var(--muted); }
+
+.cf-open {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  padding: 4px 6px;
+  border: 1px solid rgba(162, 67, 43, 0.35);
+  background: rgba(162, 67, 43, 0.07);
+  color: var(--seal);
+  font-family: var(--serif);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.cf-open:hover {
+  background: var(--seal);
+  border-color: var(--seal);
+  color: #fff;
+}
+
 /* ================= 模态框 ================= */
 .modal-mask {
   position: fixed;
