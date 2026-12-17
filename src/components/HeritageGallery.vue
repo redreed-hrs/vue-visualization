@@ -5,7 +5,7 @@
         <header class="hg-head">
           <div class="hg-title">
             国保实景长廊
-            <span>十八幅古建与石窟 · 让数据落到现场</span>
+            <span>十八帧山河 · 以图为引 · 以数为证</span>
           </div>
           <div class="hg-head-tools">
             <span class="hg-count">{{ PHOTO_LIST.length }} 幅 · Wikimedia Commons</span>
@@ -14,25 +14,53 @@
         </header>
 
         <div class="hg-body">
-          <div class="hg-grid">
-            <figure
-              v-for="(photo, index) in PHOTO_LIST"
-              :key="photo.title"
-              class="hg-card"
-              :class="{ tall: tallTitles.includes(photo.title) }"
-              @click="openAt(index)"
-            >
-              <img :src="photo.src" :alt="`${photo.title} · ${photo.place}`" loading="lazy" />
-              <figcaption>
-                <b>{{ photo.title }}</b>
-                <i>{{ photo.place }}</i>
-              </figcaption>
-            </figure>
+          <div class="hg-stripes" aria-hidden="true">
+            <i
+              v-for="(color, index) in STRIPES"
+              :key="index"
+              :style="{ background: color, flexGrow: stripeWidths[index % stripeWidths.length] }"
+            ></i>
           </div>
-          <p class="hg-credit">
-            实景图片来自 Wikimedia Commons，按各文件页标注的开放许可使用，仅作教学展示与地域、形制对照。
-            点击任意图片可放大并查看来源。
-          </p>
+
+          <div class="hg-content">
+            <aside class="hg-rail">
+              <span class="hg-rail-top" aria-hidden="true">❖</span>
+              <h2>国保实景图录</h2>
+              <span class="hg-rail-line"></span>
+              <small>十八帧</small>
+              <span class="hg-rail-seal">木览青数</span>
+            </aside>
+
+            <div class="hg-main">
+              <div class="hg-grid">
+                <figure
+                  v-for="(photo, index) in PHOTO_LIST"
+                  :key="photo.title"
+                  class="hg-card"
+                  :style="{ '--tone': TONES[index % TONES.length] }"
+                  @click="openAt(index)"
+                >
+                  <div class="hg-card-photo">
+                    <img :src="photo.src" :alt="`${photo.title} · ${photo.place}`" loading="lazy" />
+                    <span class="hg-card-wash"></span>
+                    <span class="hg-card-index">{{ String(index + 1).padStart(2, '0') }}</span>
+                    <span class="hg-patch" aria-hidden="true">
+                      <img :src="brushPatch" alt="" />
+                      <b>{{ photo.glyph }}</b>
+                    </span>
+                  </div>
+                  <figcaption>
+                    <b>{{ photo.title }}</b>
+                    <i>{{ photo.place }}</i>
+                  </figcaption>
+                </figure>
+              </div>
+              <p class="hg-credit">
+                实景图片来自 Wikimedia Commons，经设色、纸纹与笔触题签处理，仅作教学展示与地域、形制对照。
+                点击任意图录可放大并查看来源。
+              </p>
+            </div>
+          </div>
         </div>
 
         <div v-if="activePhoto" class="hg-lightbox" @click.self="activeIndex = -1">
@@ -40,7 +68,10 @@
           <button class="hg-lb-nav prev" type="button" @click="prev">‹</button>
           <button class="hg-lb-nav next" type="button" @click="next">›</button>
           <div class="hg-lb-inner">
-            <img :src="activePhoto.src" :alt="`${activePhoto.title} · ${activePhoto.place}`" />
+            <div class="hg-lb-frame">
+              <img :src="activePhoto.src" :alt="`${activePhoto.title} · ${activePhoto.place}`" />
+              <span class="hg-lb-seal" aria-hidden="true">{{ activePhoto.glyph }}</span>
+            </div>
             <div class="hg-lb-meta">
               <h3>{{ activePhoto.title }}<span>{{ activePhoto.place }}</span></h3>
               <p>{{ activePhoto.caption }}</p>
@@ -56,16 +87,26 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { PHOTO_LIST } from '../assets/photos'
+import brushPatch from '../assets/brush-patch.svg'
 
 const props = defineProps({
   visible: { type: Boolean, default: false }
 })
 const emit = defineEmits(['update:visible'])
 
-const tallTitles = ['大雁塔', '少林寺']
+const TONES = [
+  '#2f5d50', '#7d5636', '#8f3b2f', '#45576b', '#7c6a45',
+  '#5e4b6b', '#3e6461', '#8c6b3a', '#6c3d38', '#4b5d4a'
+]
+const STRIPES = [
+  '#223f38', '#3d5b4f', '#763a2c', '#5a4833', '#334b5c', '#5b4a63', '#7f6a3d',
+  '#48685d', '#6e3a31', '#3d493e', '#6b5260', '#2d4b52', '#7a5a3c', '#595f47',
+  '#3a4c3f', '#6f4b3d', '#2f4750', '#5f5a48'
+]
+const stripeWidths = [1.2, 0.7, 1.4, 0.9, 1.1, 0.8, 1.3, 0.7, 1.0, 1.4, 0.8, 1.1, 0.9, 1.2, 1.0, 0.8, 1.3, 0.9]
+
 const activeIndex = ref(-1)
 const activePhoto = computed(() => (activeIndex.value >= 0 ? PHOTO_LIST[activeIndex.value] : null))
-
 const openAt = (index) => { activeIndex.value = index }
 const prev = () => { activeIndex.value = (activeIndex.value - 1 + PHOTO_LIST.length) % PHOTO_LIST.length }
 const next = () => { activeIndex.value = (activeIndex.value + 1) % PHOTO_LIST.length }
@@ -103,32 +144,33 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   align-items: center;
   justify-content: center;
   padding: 3vh 3vw;
-  background: rgba(16, 22, 19, 0.82);
-  backdrop-filter: blur(5px);
+  background: rgba(12, 18, 15, 0.86);
+  backdrop-filter: blur(6px);
 }
 
 .hg-modal {
   position: relative;
-  width: min(1420px, 96vw);
+  width: min(1460px, 96vw);
   height: 92vh;
   display: flex;
   flex-direction: column;
-  background: #fbf6e9;
-  border: 1px solid #cdb68c;
+  background: #121c17;
+  border: 1px solid #b99a62;
   border-radius: 2px;
-  box-shadow: 0 34px 90px -40px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 34px 90px -40px rgba(0, 0, 0, 0.85);
   overflow: hidden;
 }
 
 .hg-head {
   flex-shrink: 0;
-  height: 62px;
+  height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 20px;
-  background: linear-gradient(180deg, #2b3c34, #1e2a24);
+  background: linear-gradient(180deg, #2d4037, #1c2923);
   border-bottom: 2px solid #a9873f;
+  z-index: 3;
 }
 
 .hg-title {
@@ -143,8 +185,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 .hg-title span {
   font-family: var(--sans);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
   color: #bda67f;
 }
 
@@ -170,96 +212,273 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .hg-close:hover { color: #e9cc90; border-color: #a9873f; }
 
 .hg-body {
+  position: relative;
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
-  padding: 16px 18px 12px;
+  overflow: hidden;
+}
+
+.hg-body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
   background:
-    radial-gradient(circle at 20% 0%, rgba(255, 252, 243, 0.9), transparent 55%),
-    #f7f1e2;
+    radial-gradient(ellipse at 20% 30%, transparent 0%, rgba(10, 16, 13, 0.28) 60%, rgba(8, 13, 11, 0.64) 100%),
+    linear-gradient(180deg, rgba(10, 16, 13, 0.48), transparent 26%, transparent 78%, rgba(8, 13, 11, 0.52));
+}
+
+.hg-stripes {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.hg-stripes i {
+  display: block;
+  min-width: 24px;
+  opacity: 0.92;
+}
+
+.hg-content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+}
+
+.hg-rail {
+  flex-shrink: 0;
+  width: 72px;
+  padding: 22px 0 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #f2e7ce;
+  border-right: 1px solid rgba(233, 204, 144, 0.22);
+  background: rgba(12, 20, 16, 0.38);
+  backdrop-filter: blur(2px);
+}
+
+.hg-rail-top { font-size: 12px; color: #d5b477; }
+
+.hg-rail h2 {
+  margin: 0;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.hg-rail-line {
+  width: 1px;
+  flex: 1;
+  max-height: 120px;
+  background: linear-gradient(180deg, rgba(233, 204, 144, 0.7), transparent);
+}
+
+.hg-rail small {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: #c9b58d;
+}
+
+.hg-rail-seal {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 1fr);
+  width: 34px;
+  padding: 4px 3px;
+  border: 1px solid rgba(244, 196, 158, 0.65);
+  background: #9d3d29;
+  color: #fdf1dc;
+  font-family: var(--serif);
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: center;
+  letter-spacing: 0.05em;
+  transform: rotate(-2deg);
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.7);
+}
+
+.hg-main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 20px 22px 14px;
+  scrollbar-color: #8a6a3f rgba(16, 25, 20, 0.35);
 }
 
 .hg-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  grid-auto-rows: 176px;
-  gap: 10px;
-  grid-auto-flow: dense;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px 14px;
 }
 
 .hg-card {
   position: relative;
   margin: 0;
-  overflow: hidden;
-  border: 1px solid #d9c8a8;
-  border-radius: 2px;
-  background: #1b2622;
+  color: #f4ead2;
   cursor: zoom-in;
-  box-shadow: 0 10px 26px -20px rgba(40, 28, 12, 0.65);
 }
 
-.hg-card.tall { grid-row: span 2; }
+.hg-card-photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid rgba(233, 204, 144, 0.38);
+  background: #1b2622;
+  box-shadow: 0 18px 34px -24px rgba(0, 0, 0, 0.95);
+  transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
 
-.hg-card img {
+.hg-card:hover .hg-card-photo {
+  transform: translateY(-2px);
+  border-color: rgba(233, 204, 144, 0.85);
+  box-shadow: 0 20px 30px -18px rgba(0, 0, 0, 0.9);
+}
+
+.hg-card-photo > img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
-  filter: saturate(0.92) contrast(1.03);
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.4s;
+  filter: sepia(0.32) saturate(0.58) contrast(1.08) brightness(0.8);
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.4s;
 }
 
-.hg-card:hover img {
-  transform: scale(1.06);
-  filter: saturate(1.02) contrast(1.05);
+.hg-card:hover .hg-card-photo > img {
+  transform: scale(1.07);
+  filter: sepia(0.24) saturate(0.72) contrast(1.06) brightness(0.86);
+}
+
+.hg-card-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../assets/art-paper.png') repeat;
+  background-size: 160px 160px;
+  mix-blend-mode: overlay;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.hg-card-photo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(8, 14, 11, 0.18), transparent 38%, rgba(8, 14, 11, 0.6));
+  pointer-events: none;
+}
+
+.hg-card-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(150deg, var(--tone), transparent 72%);
+  mix-blend-mode: soft-light;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.hg-card-index {
+  position: absolute;
+  top: 9px;
+  left: 10px;
+  z-index: 2;
+  font-family: var(--serif);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: #e9cc90;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.7);
+}
+
+.hg-patch {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  z-index: 1;
+  width: 62px;
+  height: 62px;
+  transform: translate(-50%, -50%) rotate(-2.5deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.35s;
+}
+
+.hg-card:hover .hg-patch { transform: translate(-50%, -50%) rotate(0deg) scale(1.05); }
+
+.hg-patch img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+.hg-patch b {
+  position: relative;
+  z-index: 1;
+  font-family: 'STKaiti', 'KaiTi', 'Kaiti SC', var(--serif);
+  font-size: 29px;
+  font-weight: 500;
+  line-height: 1;
+  color: #23180f;
 }
 
 .hg-card figcaption {
-  position: absolute;
-  inset: auto 0 0 0;
-  padding: 30px 12px 10px;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
-  background: linear-gradient(180deg, transparent, rgba(12, 18, 15, 0.86));
-  color: #f6ecd6;
+  gap: 8px;
+  padding: 8px 2px 0;
 }
 
 .hg-card figcaption b {
   font-family: var(--serif);
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
 }
 
 .hg-card figcaption i {
+  flex-shrink: 0;
   font-style: normal;
-  font-size: 9.5px;
-  letter-spacing: 0.04em;
-  color: #d7c19b;
+  font-size: 9px;
+  color: #d0b98f;
   white-space: nowrap;
 }
 
 .hg-credit {
-  margin: 14px 2px 0;
+  margin: 16px 2px 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(233, 204, 144, 0.2);
   font-size: 10px;
   line-height: 1.7;
   letter-spacing: 0.03em;
-  color: #8d7a5f;
+  color: #b6a484;
 }
 
 .hg-lightbox {
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 8;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 4vh 5vw;
-  background: rgba(12, 17, 14, 0.92);
-  backdrop-filter: blur(3px);
+  background: rgba(8, 13, 10, 0.95);
+  backdrop-filter: blur(4px);
 }
 
 .hg-lb-inner {
@@ -267,19 +486,58 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   max-height: 86vh;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 12px;
 }
 
-.hg-lb-inner img {
+.hg-lb-frame {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+
+.hg-lb-frame img {
+  display: block;
   max-width: 100%;
-  max-height: 64vh;
+  max-height: 62vh;
   object-fit: contain;
-  border: 1px solid rgba(233, 204, 144, 0.45);
+  border: 6px solid #f1e6d0;
+  outline: 1px solid rgba(162, 67, 43, 0.5);
   box-shadow: 0 24px 80px -35px #000;
+  filter: sepia(0.22) saturate(0.72) contrast(1.04) brightness(0.92);
   background: #0e1512;
 }
 
-.hg-lb-meta { color: #efe4cb; padding: 0 4px; }
+.hg-lb-frame::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  background: url('../assets/art-paper.png') repeat;
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.hg-lb-seal {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: #9d3d29;
+  border: 1px solid rgba(255, 232, 192, 0.75);
+  color: #fdf1dc;
+  font-family: 'STKaiti', 'KaiTi', 'Kaiti SC', var(--serif);
+  font-size: 23px;
+  line-height: 1;
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.8);
+  transform: rotate(2deg);
+}
+
+.hg-lb-meta { color: #efe4cb; padding: 0 4px; text-align: center; }
 
 .hg-lb-meta h3 {
   margin: 0 0 4px;
@@ -343,13 +601,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .hg-lb-nav.next { right: 22px; }
 .hg-lb-nav:hover, .hg-lb-close:hover { border-color: #e9cc90; color: #ffd487; }
 
-@media (max-width: 1100px) {
-  .hg-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); grid-auto-rows: 148px; }
+@media (max-width: 1220px) {
+  .hg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .hg-title span { display: none; }
 }
 
-@media (max-width: 760px) {
-  .hg-grid { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 900px) {
+  .hg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hg-count { display: none; }
+}
+
+@media (max-width: 680px) {
+  .hg-rail { display: none; }
+  .hg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>

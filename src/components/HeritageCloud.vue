@@ -776,6 +776,7 @@ onBeforeUnmount(stopLoop)
   margin-bottom: 5px;
   object-fit: cover;
   border: 1px solid rgba(170, 145, 104, 0.45);
+  filter: sepia(0.28) saturate(0.64) contrast(1.05) brightness(0.86);
 }
 
 .hc-detail-credit {

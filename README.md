@@ -14,12 +14,13 @@
 | 右下 | 聚类画像概览（轮廓系数、DBI、18 个簇照片缩略图） | `/api/heritage/clusters` |
 | 放大视图 | 财政折线、3D 地图（聚类图例 + 时空演化）、省份柱状图、聚类画像网格 | `/api/heritage/evolution` |
 | 时空名录 | 公元年份时间轴 + 朝代段 + 3D 文保点名称球（拖动旋转、换一批），详情附实景参考 | `/api/heritage/by-period` |
-| 实景长廊 / 聚类画像 | 18 幅实景灯箱；18 簇胶片条 + 大图画像 + 12 维特征权重 | 本地照片资源 + `/api/heritage/clusters` |
+| 实景长廊 / 聚类画像 | 国风图录版式（竖排题签、矿物竖条、照片设色 + 纸纹 + 笔触字印）；18 簇胶片条 + 大图画像 + 12 维特征权重 | 本地照片资源 + `/api/heritage/clusters` |
+| 算法图谱 | K-Means++ 四步流程；特征权重极坐标、簇规模玫瑰图、半径×规模气泡图、跨朝代演化热力与洞见 | `/api/heritage/clusters`、`/api/heritage/evolution` |
 
 视觉规范见 `src/style.css` 顶部的设计令牌：宣纸 `#efe5cf`、卡片 `#fbf6e9`、墨 `#2b2118`、
 朱砂 `#a2432b`、描金 `#b0894a`、墨绿 `#25362f`、2px 圆角；标题用宋体、数据用无衬线，数字启用 `tabular-nums`。
 顶栏远山与卡片云纹分别取自 `src/assets/mountains.svg`、`src/assets/cloud.svg`。
-实景照片位于 `src/assets/photos/`，来源与文件名见 `src/assets/photos/index.js`（Wikimedia Commons 开放许可，仅作教学展示）。
+实景照片位于 `src/assets/photos/`，来源与文件名见 `src/assets/photos/index.js`（Wikimedia Commons 开放许可，仅作教学展示）；`src/assets/art-paper.png` 与 `src/assets/brush-patch.svg` 负责纸纹和笔触题签。
 
 
 ## 关键目录
@@ -34,7 +35,8 @@ src/
 │  ├─ UnifiedChat.vue        嵌入 + 弹窗双模式对话
 │  ├─ BarChart.vue/LineChart.vue
 │  ├─ HeritageCloud.vue      时空名录：年份滑杆 + 3D 文保点名称球 + 实景参考
-│  ├─ HeritageGallery.vue    国保实景长廊：瀑布流 + 灯箱
+│  ├─ HeritageGallery.vue    国保实景长廊：国风图录 + 灯箱
+│  ├─ ClusterAtlas.vue       加权 K-Means++ 算法图谱（极坐标/玫瑰/气泡/演化热力）
 │  └─ js/                    中国地图 GeoJSON 与图表汇总数据
 └─ assets/photos/            18 幅实景照片与簇/省份映射
 └─ App.vue                   仪表盘布局与卡片交互

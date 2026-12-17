@@ -15,6 +15,7 @@
 
         <h1 class="topbar-title">基于加权 K-Means++ 的古建筑遗产时空聚类与演化分析</h1>
 
+        <button class="topbar-link" type="button" @click="openAtlas">算法图谱</button>
         <button class="topbar-link" type="button" @click="galleryVisible = true">实景长廊</button>
         <button class="topbar-link" type="button" @click="cloudVisible = true">时空名录</button>
 
@@ -175,6 +176,7 @@
                 <span v-for="feature in clusterFeatureWeights" :key="feature.name" class="metric-item weight">
                   <i>{{ feature.name }}</i><b>{{ (feature.weight * 100).toFixed(0) }}%</b>
                 </span>
+                <button class="cluster-gallery-link" type="button" @click="openAtlas">算法图谱 →</button>
                 <button class="cluster-gallery-link" type="button" @click="galleryVisible = true">实景长廊 →</button>
               </div>
               <div class="cluster-showcase">
@@ -190,6 +192,7 @@
                     <span class="cluster-chip-photo">
                       <img :src="clusterPhoto(cluster).src" :alt="`${cluster.clusterName} 实景参考：${clusterPhoto(cluster).title}`" loading="lazy" />
                       <em :style="{ backgroundColor: clusterColor(index) }"></em>
+                      <b class="cluster-chip-glyph">{{ clusterPhoto(cluster).glyph }}</b>
                     </span>
                     <span class="cluster-chip-text">
                       <b>{{ cluster.clusterName }}</b>
@@ -199,7 +202,18 @@
                 </div>
 
                 <section v-if="activeCluster" class="cluster-portrait">
-                  <div class="cluster-portrait-photo" :style="{ backgroundImage: `url(${clusterPhoto(activeCluster).src})` }">
+                  <div class="cluster-portrait-photo" :style="{ '--hero-tone': clusterColor(activeClusterIndex) }">
+                    <img
+                      class="cluster-portrait-img"
+                      :src="clusterPhoto(activeCluster).src"
+                      :alt="`${activeCluster.clusterName} 实景参考：${clusterPhoto(activeCluster).title}`"
+                    />
+                    <span class="cluster-portrait-wash"></span>
+                    <span class="cluster-portrait-grain"></span>
+                    <span class="cluster-portrait-patch" aria-hidden="true">
+                      <img :src="brushPatch" alt="" />
+                      <b>{{ clusterPhoto(activeCluster).glyph }}</b>
+                    </span>
                     <div class="cluster-portrait-shade"></div>
                     <div class="cluster-portrait-caption">
                       <span class="cluster-portrait-kicker">CLUSTER {{ String(activeCluster.clusterId).padStart(2, '0') }} · 实景画像</span>
@@ -419,6 +433,7 @@
     <UnifiedChat mode="modal" v-model:visible="aiChatVisible" />
     <HeritageCloud v-model:visible="cloudVisible" />
     <HeritageGallery v-model:visible="galleryVisible" />
+    <ClusterAtlas v-model:visible="atlasVisible" :report="clusterReport" />
   </div>
 </template>
 
@@ -430,6 +445,7 @@ import Amap3DMap from './components/Amap3DMap.vue'
 import HelloWorld from './components/HelloWorld.vue'
 import HeritageCloud from './components/HeritageCloud.vue'
 import HeritageGallery from './components/HeritageGallery.vue'
+import ClusterAtlas from './components/ClusterAtlas.vue'
 import UnifiedChat from './components/UnifiedChat.vue'
 import officialHeritageCounts from './components/js/officialHeritageCounts.json'
 import dynastyCountMap from './components/js/dynastyData.json'
@@ -437,6 +453,7 @@ import yearlyBudgetData from './components/js/yearlyBudgetData.json'
 import allBudgetProvinces from './components/js/allBudgetProvinces.json'
 import { fetchClusteringReport, fetchProvinceDetail } from './api'
 import { clusterPhoto, provincePhoto } from './assets/photos'
+import brushPatch from './assets/brush-patch.svg'
 
 /* ---------------- 顶栏时钟 ---------------- */
 const currentDate = ref('')
@@ -453,6 +470,7 @@ const timeTimer = setInterval(updateTime, 1000)
 const showSplash = ref(true)
 const cloudVisible = ref(false)
 const galleryVisible = ref(false)
+const atlasVisible = ref(false)
 const aiChatVisible = ref(false)
 const openAIChat = () => { aiChatVisible.value = true }
 
@@ -555,6 +573,10 @@ const activeCluster = computed(() =>
   clusterProfiles.value[0] ||
   null
 )
+const activeClusterIndex = computed(() => {
+  const index = clusterProfiles.value.findIndex((cluster) => cluster.clusterId === activeCluster.value?.clusterId)
+  return index >= 0 ? index : 0
+})
 const clusterMetrics = computed(() => {
   const metrics = clusterReport.value?.metrics
   if (!metrics) return []
@@ -610,6 +632,10 @@ const closeExpand = () => { expandVisible.value = false }
 const openClusterReport = (clusterId) => {
   if (clusterId !== undefined && clusterId !== null) activeClusterId.value = clusterId
   openExpand('clusterReport')
+}
+const openAtlas = () => {
+  atlasVisible.value = true
+  loadClusterReport()
 }
 
 /* ---------------- 营建脉络 ---------------- */
@@ -1220,7 +1246,7 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: saturate(0.9);
+  filter: sepia(0.3) saturate(0.6) contrast(1.05) brightness(0.85);
 }
 
 .cm-thumb em {
@@ -1314,7 +1340,7 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: saturate(0.92);
+  filter: sepia(0.28) saturate(0.62) contrast(1.05) brightness(0.86);
 }
 
 .modal-sub {
@@ -1489,6 +1515,8 @@ onUnmounted(() => {
   color: #fff;
 }
 
+.cluster-gallery-link + .cluster-gallery-link { margin-left: 0; }
+
 .cluster-showcase {
   flex: 1;
   min-height: 0;
@@ -1541,8 +1569,19 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: saturate(0.9);
+  filter: sepia(0.3) saturate(0.58) contrast(1.08) brightness(0.8);
   transition: transform 0.4s;
+}
+
+.cluster-chip-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('./assets/art-paper.png') repeat;
+  background-size: 100px 100px;
+  mix-blend-mode: overlay;
+  opacity: 0.65;
+  pointer-events: none;
 }
 
 .cluster-chip:hover .cluster-chip-photo img,
@@ -1554,6 +1593,25 @@ onUnmounted(() => {
   bottom: 0;
   width: 100%;
   height: 2px;
+}
+
+.cluster-chip-glyph {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 2;
+  width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 235, 200, 0.6);
+  background: rgba(157, 61, 41, 0.92);
+  color: #fdf1dc;
+  font-family: 'STKaiti', 'KaiTi', 'Kaiti SC', var(--serif);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: 0 3px 8px -4px rgba(0, 0, 0, 0.7);
 }
 
 .cluster-chip-text {
@@ -1598,15 +1656,78 @@ onUnmounted(() => {
 .cluster-portrait-photo {
   position: relative;
   min-height: 220px;
+  overflow: hidden;
   background-color: #1b2622;
-  background-size: cover;
-  background-position: center;
+}
+
+.cluster-portrait-img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.3) saturate(0.58) contrast(1.06) brightness(0.78);
+}
+
+.cluster-portrait-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(145deg, var(--hero-tone, #3a5f52), transparent 72%);
+  mix-blend-mode: soft-light;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.cluster-portrait-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: url('./assets/art-paper.png') repeat;
+  background-size: 170px 170px;
+  mix-blend-mode: overlay;
+  opacity: 0.6;
+  pointer-events: none;
 }
 
 .cluster-portrait-shade {
   position: absolute;
   inset: 0;
+  z-index: 2;
   background: linear-gradient(180deg, rgba(10, 16, 13, 0.12) 0%, rgba(10, 16, 13, 0.06) 40%, rgba(10, 16, 13, 0.86) 100%);
+}
+
+.cluster-portrait-patch {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 4;
+  width: 74px;
+  height: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-2.5deg);
+}
+
+.cluster-portrait-patch img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
+}
+
+.cluster-portrait-patch b {
+  position: relative;
+  z-index: 1;
+  font-family: 'STKaiti', 'KaiTi', 'Kaiti SC', var(--serif);
+  font-size: 37px;
+  font-weight: 500;
+  line-height: 1;
+  color: #23180f;
 }
 
 .cluster-portrait-caption {
@@ -1614,6 +1735,7 @@ onUnmounted(() => {
   left: 18px;
   right: 18px;
   bottom: 42px;
+  z-index: 3;
   color: #f6ecd6;
 }
 
@@ -1646,6 +1768,7 @@ onUnmounted(() => {
   left: 18px;
   right: 18px;
   bottom: 14px;
+  z-index: 3;
   font-size: 9px;
   color: rgba(246, 236, 214, 0.62);
   white-space: nowrap;

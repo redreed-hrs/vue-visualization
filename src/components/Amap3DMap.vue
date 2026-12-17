@@ -164,7 +164,7 @@ const props = defineProps({
 /* ---------------- 常量 ---------------- */
 const CLUSTER_K = 16
 const EVOLUTION_K = 4
-const MAX_DISPLAY_POINTS = 450
+const MAX_DISPLAY_POINTS = 360
 const PERIODS = [
   '旧石器时代', '新石器时代', '夏', '商', '西周', '战国', '秦', '汉',
   '三国', '晋', '南北朝', '隋', '唐', '五代', '宋', '辽', '金', '元', '明', '清'
@@ -174,6 +174,92 @@ const CLUSTER_PALETTE = [
   '#7A7B4F', '#A65E4A', '#3F5E63', '#8E6E8A', '#9B7B5A', '#556B4F',
   '#7C5B4E', '#5F7285', '#A87443', '#4F5F55', '#8A5B63', '#6B6A4A'
 ]
+const MARKER_ALTITUDE = 0.55
+const markerSizes = () => (
+  props.expanded
+    ? { ring: 12.5, dot: 5.2 }
+    : { ring: 9, dot: 4.2 }
+)
+
+/**
+ * 伪 3D 标点：外层细环 + 内层实心圆点，两层都贴在 geo3D 上方，
+ * 以 2D 符号精灵绘制，保持正视镜头时的“圆圈嵌入地图”效果。
+ */
+const buildMarkerLayers = (points, colorFor, opacityFor = () => 1) => {
+  const ring = []
+  const dot = []
+  points.forEach((point) => {
+    const opacity = opacityFor(point)
+    const shared = {
+      name: point.name,
+      period: point.period,
+      province: point.province,
+      clusterName: point.clusterName,
+      value: [point.lng, point.lat, MARKER_ALTITUDE]
+    }
+    ring.push({
+      ...shared,
+      itemStyle: {
+        opacity: opacity * 0.72
+      }
+    })
+    dot.push({
+      ...shared,
+      itemStyle: {
+        color: colorFor(point),
+        opacity,
+        borderColor: '#fffdf5',
+        borderWidth: 0.9
+      }
+    })
+  })
+  return { ring, dot }
+}
+
+const markerSeries = (ringData, dotData) => {
+  const sizes = markerSizes()
+  return [
+    {
+      id: 'marker-ring',
+      type: 'scatter3D',
+      coordinateSystem: 'geo3D',
+      symbol: 'circle',
+      symbolSize: sizes.ring,
+      data: ringData,
+      silent: false,
+      label: { show: false },
+      itemStyle: {
+        color: 'rgba(255,247,228,0.02)',
+        borderColor: '#e2b56f',
+        borderWidth: 1.3
+      },
+      emphasis: { itemStyle: { borderColor: '#e2b56f', opacity: 1 } }
+    },
+    {
+      id: 'marker-dot',
+      type: 'scatter3D',
+      coordinateSystem: 'geo3D',
+      symbol: 'circle',
+      symbolSize: sizes.dot,
+      data: dotData,
+      silent: false,
+      label: { show: false },
+      emphasis: { itemStyle: { color: '#a2432b', opacity: 1 } }
+    },
+    {
+      id: 'marker-alt-anchor',
+      type: 'scatter3D',
+      coordinateSystem: 'geo3D',
+      symbol: 'circle',
+      symbolSize: 0,
+      silent: true,
+      label: { show: false },
+      tooltip: { show: false },
+      itemStyle: { opacity: 0 },
+      data: [{ value: [110, 35, 0] }, { value: [110, 35, 1] }]
+    }
+  ]
+}
 
 /* ---------------- 状态 ---------------- */
 const chartContainer = ref(null)
@@ -292,19 +378,17 @@ const applyProvinceHighlight = () => {
   if (!chart || chart.isDisposed?.() || clusterMode.value) return
   const selected = selectedProvince.value
   const color = eraColor(currentPeriodLabel.value)
-  const data = currentPointsData.value.map((point) => ({
-    name: point.name,
-    period: point.period,
-    province: point.province,
-    value: [point.lng, point.lat, 1.5],
-    itemStyle: {
-      color,
-      opacity: selected ? (point.province === selected ? 1 : 0.24) : 1,
-      borderWidth: 1.6,
-      borderColor: '#fff7e4'
-    }
-  }))
-  chart.setOption({ series: [{ data }] })
+  const { ring, dot } = buildMarkerLayers(
+    currentPointsData.value,
+    () => color,
+    (point) => (selected ? (point.province === selected ? 1 : 0.24) : 1)
+  )
+  chart.setOption({
+    series: [
+      { id: 'marker-ring', data: ring },
+      { id: 'marker-dot', data: dot }
+    ]
+  })
 }
 
 const reportMetrics = computed(() => {
@@ -391,7 +475,13 @@ const updatePointVisuals = () => {
   requestAnimationFrame(() => {
     updatePending = false
     if (!chart || chart.isDisposed?.()) return
-    chart.setOption({ series: [{ symbolSize: props.expanded ? 8 : 6.5 }] })
+    const sizes = markerSizes()
+    chart.setOption({
+      series: [
+        { id: 'marker-ring', symbolSize: sizes.ring },
+        { id: 'marker-dot', symbolSize: sizes.dot }
+      ]
+    })
   })
 }
 
@@ -406,22 +496,8 @@ const fetchAndRender = async (periodName) => {
     currentPointsData.value = samplePoints(points, MAX_DISPLAY_POINTS)
 
     const color = eraColor(periodName)
-    const inner = points.map((p) => ({
-      name: p.name,
-      period: p.period,
-      province: p.province,
-      value: [p.lng, p.lat, 1.5],
-      itemStyle: { color, opacity: 1, borderWidth: 1.2, borderColor: '#fff7e4' }
-    }))
-
-    chart.setOption({
-      series: [{
-        type: 'bar3D', coordinateSystem: 'geo3D', data: inner,
-        barSize: 0.72,
-      bevelSize: 0.08, shading: 'color', label: { show: false },
-        emphasis: { itemStyle: { color: '#a2432b' } }
-      }]
-    }, { replaceMerge: ['series'] })
+    const { ring, dot } = buildMarkerLayers(currentPointsData.value, () => color)
+    chart.setOption({ series: markerSeries(ring, dot) }, { replaceMerge: ['series'] })
     updatePointVisuals()
     applyProvinceHighlight()
   } catch (error) {
@@ -472,48 +548,29 @@ const renderClusterPoints = (points) => {
   legendStart.value = 0
   clusterNames.value = ['__ALL__', ...names]
 
-  const inner = sampled.map((p) => ({
-    name: p.name,
-    period: p.period,
-    province: p.province,
-    value: [p.lng, p.lat, 1.5],
-    itemStyle: {
-      color: getClusterColor(p.clusterName),
-      opacity: 0.9,
-      borderWidth: 1.4,
-      borderColor: '#fff7e4'
-    },
-    clusterName: p.clusterName
-  }))
-
-  chart.setOption({
-    series: [{
-      type: 'bar3D', coordinateSystem: 'geo3D', data: inner,
-      barSize: 0.72,
-      bevelSize: 0.08, shading: 'color', label: { show: false },
-      emphasis: { itemStyle: { color: '#7f2f1d' } }
-    }]
-  }, { replaceMerge: ['series'] })
+  const { ring, dot } = buildMarkerLayers(
+    sampled,
+    (point) => getClusterColor(point.clusterName),
+    () => 0.9
+  )
+  chart.setOption({ series: markerSeries(ring, dot) }, { replaceMerge: ['series'] })
   updatePointVisuals()
 }
 
 const updateClusterHighlight = () => {
   if (!chart || chart.isDisposed?.() || !clusterMode.value) return
   const selected = selectedEvolutionCluster.value
-  const data = currentPointsData.value.map((p) => ({
-    name: p.name,
-    period: p.period,
-    province: p.province,
-    value: [p.lng, p.lat, 1.5],
-    itemStyle: {
-      color: getClusterColor(p.clusterName),
-      opacity: selected === '__ALL__' ? 0.9 : (p.clusterName === selected ? 1 : 0.28),
-      borderWidth: 1.4,
-      borderColor: '#fff7e4'
-    },
-    clusterName: p.clusterName
-  }))
-  chart.setOption({ series: [{ data }] })
+  const { ring, dot } = buildMarkerLayers(
+    currentPointsData.value,
+    (point) => getClusterColor(point.clusterName),
+    (point) => (selected === '__ALL__' ? 0.9 : (point.clusterName === selected ? 1 : 0.28))
+  )
+  chart.setOption({
+    series: [
+      { id: 'marker-ring', data: ring },
+      { id: 'marker-dot', data: dot }
+    ]
+  })
 }
 
 const onClusterChange = () => updateClusterHighlight()
@@ -602,7 +659,7 @@ const initChart = () => {
       map: 'china',
       shading: 'color',
       regionHeight: 0,
-      boxHeight: 0,
+      boxHeight: 2,
       left: props.expanded ? (clusterMode.value ? '0%' : '-4%') : '-4%',
       top: props.expanded ? '-12%' : '-4%',
       label: {
@@ -635,17 +692,7 @@ const initChart = () => {
       postEffect: { enable: false },
       temporalSuperSampling: { enable: false }
     },
-    series: [{
-      type: 'bar3D',
-      coordinateSystem: 'geo3D',
-      data: [],
-      barSize: 0.72,
-      bevelSize: 0.08,
-      shading: 'color',
-      label: { show: false },
-      itemStyle: { borderColor: '#fff7e4', borderWidth: 0 },
-      emphasis: { itemStyle: { color: '#7f2f1d' } }
-    }]
+    series: markerSeries([], [])
   })
 
   isChartInitialized = true

@@ -24,6 +24,7 @@ import yungang from './yungang.jpg'
 export const HERITAGE_PHOTOS = {
   banpo: {
     src: banpo,
+    glyph: '陶',
     title: '半坡遗址出土陶器',
     place: '陕西 · 西安',
     caption: '新石器时代仰韶文化，半坡遗址出土的彩陶器物。',
@@ -31,6 +32,7 @@ export const HERITAGE_PHOTOS = {
   },
   chenci: {
     src: chenci,
+    glyph: '祠',
     title: '陈家祠',
     place: '广东 · 广州',
     caption: '岭南祠堂建筑，木雕、石雕、砖雕与陶塑集于一体。',
@@ -38,6 +40,7 @@ export const HERITAGE_PHOTOS = {
   },
   chengde: {
     src: chengde,
+    glyph: '庄',
     title: '避暑山庄',
     place: '河北 · 承德',
     caption: '清代皇家园林，湖洲、洲岛与借景手法相融。',
@@ -45,6 +48,7 @@ export const HERITAGE_PHOTOS = {
   },
   chengyang: {
     src: chengyang,
+    glyph: '桥',
     title: '程阳永济桥',
     place: '广西 · 三江',
     caption: '侗族风雨桥，木构廊桥与楼亭结合的营造杰作。',
@@ -52,6 +56,7 @@ export const HERITAGE_PHOTOS = {
   },
   dayanta: {
     src: dayanta,
+    glyph: '塔',
     title: '大雁塔',
     place: '陕西 · 西安',
     caption: '唐代楼阁式砖塔，古都长安的地标。',
@@ -59,6 +64,7 @@ export const HERITAGE_PHOTOS = {
   },
   feilaifeng: {
     src: feilaifeng,
+    glyph: '像',
     title: '飞来峰造像',
     place: '浙江 · 杭州',
     caption: '江南石窟造像代表，五代至元代造像荟萃。',
@@ -66,6 +72,7 @@ export const HERITAGE_PHOTOS = {
   },
   foguang: {
     src: foguang,
+    glyph: '佛',
     title: '佛光寺东大殿',
     place: '山西 · 五台',
     caption: '现存规模最大的唐代木构建筑之一，斗栱雄大、出檐深远。',
@@ -73,6 +80,7 @@ export const HERITAGE_PHOTOS = {
   },
   leshan: {
     src: leshan,
+    glyph: '乐',
     title: '乐山大佛',
     place: '四川 · 乐山',
     caption: '依山开凿的唐代摩崖石刻造像，通高七十余米。',
@@ -80,6 +88,7 @@ export const HERITAGE_PHOTOS = {
   },
   mogao: {
     src: mogao,
+    glyph: '窟',
     title: '莫高窟',
     place: '甘肃 · 敦煌',
     caption: '丝绸之路上的石窟艺术宝库。',
@@ -87,6 +96,7 @@ export const HERITAGE_PHOTOS = {
   },
   nanchan: {
     src: nanchan,
+    glyph: '禅',
     title: '南禅寺大殿',
     place: '山西 · 五台',
     caption: '现存最早的唐代木构建筑之一，建于唐建中三年（782）。',
@@ -94,6 +104,7 @@ export const HERITAGE_PHOTOS = {
   },
   potala: {
     src: potala,
+    glyph: '宫',
     title: '布达拉宫',
     place: '西藏 · 拉萨',
     caption: '依红山而建的高原宫堡式建筑群。',
@@ -101,6 +112,7 @@ export const HERITAGE_PHOTOS = {
   },
   qufu: {
     src: qufu,
+    glyph: '庙',
     title: '曲阜孔庙',
     place: '山东 · 曲阜',
     caption: '中国古代规模最大的孔庙建筑群，官式建筑典范。',
@@ -108,6 +120,7 @@ export const HERITAGE_PHOTOS = {
   },
   shaolin: {
     src: shaolin,
+    glyph: '寺',
     title: '少林寺',
     place: '河南 · 登封',
     caption: '嵩山脚下禅宗祖庭，常住院、塔林等古建成群。',
@@ -115,6 +128,7 @@ export const HERITAGE_PHOTOS = {
   },
   songzanlin: {
     src: songzanlin,
+    glyph: '松',
     title: '噶丹·松赞林寺',
     place: '云南 · 香格里拉',
     caption: '滇西北藏传佛教寺院建筑群，依山层叠。',
@@ -122,6 +136,7 @@ export const HERITAGE_PHOTOS = {
   },
   suzhou: {
     src: suzhou,
+    glyph: '园',
     title: '拙政园',
     place: '江苏 · 苏州',
     caption: '江南园林代表，水石相映、廊桥曲折。',
@@ -129,6 +144,7 @@ export const HERITAGE_PHOTOS = {
   },
   tiantan: {
     src: tiantan,
+    glyph: '坛',
     title: '天坛',
     place: '北京',
     caption: '明清皇家祭天礼制建筑群，祈年殿与圜丘是其核心。',
@@ -136,6 +152,7 @@ export const HERITAGE_PHOTOS = {
   },
   tulou: {
     src: tulou,
+    glyph: '楼',
     title: '田螺坑土楼群',
     place: '福建 · 南靖',
     caption: '客家土楼，“四菜一汤”式聚落布局，防御与聚居合一。',
@@ -143,6 +160,7 @@ export const HERITAGE_PHOTOS = {
   },
   yungang: {
     src: yungang,
+    glyph: '云',
     title: '云冈石窟',
     place: '山西 · 大同',
     caption: '北魏皇家石窟，中西文化交流的佛教造像群。',
