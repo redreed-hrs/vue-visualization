@@ -247,8 +247,18 @@
                     class="cluster-portrait-photo"
                     :style="{ '--hero-tone': clusterColor(activeClusterIndex) }"
                     @wheel.prevent="onPortraitWheel"
+                    @pointerdown="startTilt"
+                    @pointermove="moveTilt"
+                    @pointerup="endTilt"
+                    @pointercancel="endTilt"
+                    @dragstart.prevent
                   >
-                    <div :key="scrollRevealKey" class="cluster-scroll-sheet">
+                    <div
+                      :key="scrollRevealKey"
+                      class="cluster-scroll-sheet"
+                      :class="{ 'is-dragging': tiltDragging }"
+                      :style="tiltStyle"
+                    >
                       <img
                         class="cluster-portrait-img"
                         :src="clusterPhoto(activeCluster).src"
@@ -270,13 +280,11 @@
                         {{ clusterPhoto(activeCluster).title }} · {{ clusterPhoto(activeCluster).place }} · 图片来源：Wikimedia Commons
                       </span>
                     </div>
-                    <i class="cluster-rod left" aria-hidden="true"></i>
-                    <i class="cluster-rod right" aria-hidden="true"></i>
                     <button class="cluster-scroll-btn prev" type="button" title="上一簇" @click.stop="prevCluster">‹</button>
                     <button class="cluster-scroll-btn next" type="button" title="下一簇" @click.stop="nextCluster">›</button>
                     <div class="cluster-scroll-meta">
                       <span>{{ String(activeClusterIndex + 1).padStart(2, '0') }} / {{ String(clusterProfiles.length).padStart(2, '0') }}</span>
-                      <small>滚轮翻卷</small>
+                      <small>拖拽转动 · 滚轮翻卷</small>
                     </div>
                   </div>
 
@@ -635,6 +643,48 @@ const activeClusterIndex = computed(() => {
 const filmstripEl = ref(null)
 const scrollRevealKey = ref(0)
 let lastScrollWheelAt = 0
+const tiltX = ref(0)
+const tiltY = ref(0)
+const tiltDragging = ref(false)
+const tiltStyle = computed(() => ({
+  transform: `rotateX(${tiltX.value}deg) rotateY(${tiltY.value}deg)`
+}))
+let tiltPointerId = null
+let tiltLastX = 0
+let tiltLastY = 0
+
+const clampTilt = (value, min, max) => Math.max(min, Math.min(max, value))
+
+const startTilt = (event) => {
+  if (event.target.closest?.('button')) return
+  if (event.pointerType === 'mouse' && event.button !== 0) return
+  tiltDragging.value = true
+  tiltPointerId = event.pointerId
+  tiltLastX = event.clientX
+  tiltLastY = event.clientY
+  event.currentTarget.setPointerCapture?.(event.pointerId)
+}
+
+const moveTilt = (event) => {
+  if (!tiltDragging.value) return
+  const dx = event.clientX - tiltLastX
+  const dy = event.clientY - tiltLastY
+  tiltLastX = event.clientX
+  tiltLastY = event.clientY
+  tiltY.value = clampTilt(tiltY.value + dx * 0.18, -14, 14)
+  tiltX.value = clampTilt(tiltX.value - dy * 0.14, -9, 9)
+}
+
+const endTilt = (event) => {
+  if (!tiltDragging.value) return
+  tiltDragging.value = false
+  tiltX.value = 0
+  tiltY.value = 0
+  if (tiltPointerId !== null) {
+    event?.currentTarget?.releasePointerCapture?.(tiltPointerId)
+    tiltPointerId = null
+  }
+}
 
 const scrollFilmToActive = async () => {
   await nextTick()
@@ -644,6 +694,9 @@ const scrollFilmToActive = async () => {
 
 watch(activeClusterId, () => {
   scrollRevealKey.value += 1
+  tiltX.value = 0
+  tiltY.value = 0
+  tiltDragging.value = false
   scrollFilmToActive()
 })
 
@@ -2039,7 +2092,23 @@ onUnmounted(() => {
   position: relative;
   min-height: 220px;
   overflow: hidden;
+  perspective: 1100px;
   background-color: #1b2622;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.cluster-portrait-photo:active { cursor: grabbing; }
+
+.cluster-portrait-photo::after {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  z-index: 5;
+  border: 1px solid rgba(233, 204, 144, 0.4);
+  box-shadow: inset 0 0 34px rgba(8, 13, 10, 0.28);
+  pointer-events: none;
 }
 
 .cluster-scroll-sheet {
@@ -2047,7 +2116,12 @@ onUnmounted(() => {
   inset: 0;
   overflow: hidden;
   animation: clusterScrollOpen 0.95s cubic-bezier(0.22, 0.75, 0.25, 1) both;
+  transition: transform 0.65s cubic-bezier(0.2, 0.75, 0.25, 1);
+  transform-style: preserve-3d;
+  will-change: transform;
 }
+
+.cluster-scroll-sheet.is-dragging { transition: none; }
 
 .cluster-scroll-sheet .cluster-portrait-img {
   animation: clusterScrollDrift 11s ease-out both;
@@ -2062,21 +2136,6 @@ onUnmounted(() => {
   0% { transform: scale(1.06); }
   100% { transform: scale(1); }
 }
-
-.cluster-rod {
-  position: absolute;
-  top: 8px;
-  bottom: 8px;
-  z-index: 5;
-  width: 9px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #352414, #96703f 34%, #deb978 53%, #684626 76%, #2b1c0f);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 0 2px rgba(255, 235, 200, 0.35);
-  pointer-events: none;
-}
-
-.cluster-rod.left { left: 7px; }
-.cluster-rod.right { right: 7px; }
 
 .cluster-scroll-btn {
   position: absolute;
@@ -2123,6 +2182,7 @@ onUnmounted(() => {
   font-size: 8.5px;
   letter-spacing: 0.06em;
   color: #d2bc94;
+  white-space: nowrap;
 }
 
 .cluster-portrait-img {

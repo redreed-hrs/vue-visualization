@@ -72,7 +72,7 @@
                   <span>气泡大小 = 世界遗产数</span>
                 </header>
                 <div ref="bubbleEl" class="atlas-chart atlas-chart-bubble"></div>
-                <p class="atlas-note">横轴为簇半径、纵轴为簇规模；右侧“时空演化”可继续查看跨朝代聚类链。</p>
+                <p class="atlas-note">横轴为簇半径、纵轴为簇规模；仅标注规模前 6 簇，其余可悬停查看；右侧“时空演化”可继续查看跨朝代聚类链。</p>
               </section>
             </div>
 
@@ -129,6 +129,28 @@ const clusterList = computed(() => (report.value?.clusters || []).map((cluster, 
   color: PALETTE[index % PALETTE.length]
 })))
 const clustersBySize = computed(() => [...clusterList.value].sort((a, b) => b.size - a.size))
+const ATLAS_SHORT_NAMES = {
+  '华北-官式建筑': '官式',
+  '华东-江南水乡': '江南',
+  '西北-西北古建': '西北',
+  '华中-中原官式': '中原',
+  '华东-史前遗址': '史前',
+  '西南-西南民族建筑': '民族',
+  '东北-古遗址': '东北',
+  '华东-江南水乡·2': '江南2',
+  '华中-古遗址': '古遗址',
+  '西南-石窟石刻': '石窟',
+  '华南-岭南建筑': '岭南',
+  '华中-中原官式·2': '中原2',
+  '华东-石窟石刻': '石窟2',
+  '华北-史前遗址': '史前2',
+  '华北-史前遗址·2': '史前3',
+  '西北-西北古遗址': '遗址',
+  '青藏-高原藏建': '藏建',
+  '华北-石窟石刻': '石窟3'
+}
+const shortClusterLabel = (name) =>
+  ATLAS_SHORT_NAMES[name] || (name.split('-').slice(1).join('-') || name).slice(0, 3)
 
 const metrics = computed(() => {
   const m = report.value?.metrics
@@ -351,14 +373,15 @@ const renderBubbleChart = () => {
       label: {
         show: true,
         formatter: (params) => {
-          const suffix = params.name.split('-').slice(1).join('-') || params.name
-          return suffix.slice(0, 5)
+          const size = Array.isArray(params.value) ? params.value[1] : 0
+          if (size < 255) return ''
+          return shortClusterLabel(params.name)
         },
         position: 'top',
         color: '#5b4934',
         fontSize: 8.5
       },
-      labelLayout: { hideOverlap: true },
+      labelLayout: { hideOverlap: true, moveOverlap: 'shiftY' },
       emphasis: { focus: 'series', label: { show: true } },
       data: clusterList.value.map((cluster) => ({
         name: cluster.clusterName,
@@ -601,9 +624,9 @@ onBeforeUnmount(disposeCharts)
 }
 
 .atlas-topline {
-  display: grid;
-  grid-template-columns: minmax(0, 1.75fr) 250px;
-  gap: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   margin-bottom: 14px;
 }
 
@@ -671,8 +694,8 @@ onBeforeUnmount(disposeCharts)
 
 .atlas-metrics {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .atlas-metric {
@@ -885,7 +908,6 @@ onBeforeUnmount(disposeCharts)
 }
 
 @media (max-width: 1180px) {
-  .atlas-topline { grid-template-columns: 1fr; }
   .atlas-charts { grid-template-columns: 1fr 1fr; }
   .atlas-card:last-child { grid-column: 1 / -1; }
   .atlas-evo-body { grid-template-columns: 1fr; }
@@ -894,6 +916,7 @@ onBeforeUnmount(disposeCharts)
 
 @media (max-width: 820px) {
   .atlas-steps { grid-template-columns: 1fr 1fr; }
+  .atlas-metrics { grid-template-columns: 1fr 1fr; }
   .atlas-charts { grid-template-columns: 1fr; }
   .atlas-title span { display: none; }
 }
