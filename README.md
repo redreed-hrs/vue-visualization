@@ -25,6 +25,8 @@
 顶栏远山与卡片云纹分别取自 `src/assets/mountains.svg`、`src/assets/cloud.svg`。
 实景照片位于 `src/assets/photos/`，省级配图位于 `src/assets/photos/provinces/`，建筑形制题签位于 `src/assets/glyphs/`，来源与文件名见 `src/assets/photos/index.js` 与根目录 `docs/province-photo-credits.md`（Wikimedia Commons 开放许可，仅作教学展示）；`src/assets/art-paper.png` 负责纸纹，`brush-patch.svg` 仅作无匹配形制时的兜底。
 
+定型后做过一次冗余清理：删除早期素材目录 `src/components/images/` 中除启动页背景图之外的全部图片，背景图移到 `src/assets/splash-bg.png`；删除未引用的 `heritageData.json`、`hero.png`、`vite.svg`、`vue.svg` 与 `public/icons.svg`；移除地图中不再调用的自定义悬浮信息（`showHeritageTip` / `showProvinceTip`）及对应样式；去掉未使用的 `three`、`echarts-wordcloud`、`vue-slider-component` 依赖；接口层删除没有调用方的 `fetchAiStatus`。保留的 `AI 状态` 接口由启动器使用，仍在后端保留。
+
 
 ## 关键目录
 

@@ -1,5 +1,5 @@
 <script setup>
-import mainBg from './images/fbc8c393047c3058f8127cf0c16676a0.png'
+import mainBg from '../assets/splash-bg.png'
 
 const emit = defineEmits(['close'])
 

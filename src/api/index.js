@@ -41,5 +41,3 @@ export const fetchAllHeritageDetails = () =>
 /** AI 助手（DeepSeek）结构化问答 */
 export const askAi = (message, history = []) =>
   http.post('/ai/chat', { message, history }, { timeout: 90000 }).then((res) => res.data)
-
-export const fetchAiStatus = () => http.get('/ai/status').then((res) => res.data)

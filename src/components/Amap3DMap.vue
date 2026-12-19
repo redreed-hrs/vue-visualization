@@ -73,24 +73,6 @@
     <!-- 审图号：左下角 -->
     <div class="map-attribution">审图号 GS(2019)1822号</div>
 
-    <!-- 省份统计 -->
-    <div v-if="provinceTipVisible" class="map-tip" :style="provinceTipStyle">
-      <div class="tip-head">{{ provinceTipData.name }}</div>
-      <div class="tip-row"><span>{{ clusterMode ? '文保总数' : currentPeriodLabel }}</span><b>{{ provinceTipData.count }}</b></div>
-      <button class="tip-close" @click.stop="provinceTipVisible = false">✕</button>
-    </div>
-
-    <!-- 遗产点详情 -->
-    <div v-if="heritageTipVisible" class="map-tip" :style="heritageTipStyle">
-      <div class="tip-head">{{ heritageTipData.name }}</div>
-      <div class="tip-row"><span>时代</span><b>{{ heritageTipData.period }}</b></div>
-      <div class="tip-row"><span>省级政区</span><b>{{ heritageTipData.province }}</b></div>
-      <div v-if="heritageTipData.clusterName" class="tip-row">
-        <span>所属聚类</span><b>{{ heritageTipData.clusterName }}</b>
-      </div>
-      <button class="tip-close" @click.stop="heritageTipVisible = false">✕</button>
-    </div>
-
     <!-- 分省统计（当前朝代） -->
     <aside v-if="provincePanelVisible && !clusterMode && expanded" class="province-panel">
       <header class="pp-head">
@@ -278,19 +260,10 @@ const INIT_VIEW = computed(() => (
     ? { distance: clusterMode.value ? 84 : 78, alpha: 22, beta: 10 }
     : { distance: 80, alpha: 22, beta: 10 }
 ))
-let lastDistance = ref(INIT_VIEW.value.distance)
-
 const currentPointsData = ref([])
 const fullPointsData = ref([])
 const provincePanelVisible = ref(false)
 const selectedProvince = ref('')
-const heritageTipVisible = ref(false)
-const heritageTipData = ref({ name: '', period: '', province: '', clusterName: '' })
-const heritageTipStyle = ref({ left: '0px', top: '0px' })
-const provinceTipVisible = ref(false)
-const provinceTipData = ref({ name: '', count: 0 })
-const provinceTipStyle = ref({ left: '0px', top: '0px' })
-
 const clusterNames = ref([])
 const clusterColorMap = ref({})
 const selectedEvolutionCluster = ref('__ALL__')
@@ -348,30 +321,6 @@ const toggleProvincePanel = () => {
 const selectProvince = (name) => {
   selectedProvince.value = selectedProvince.value === name ? '' : name
   applyProvinceHighlight()
-}
-
-const showHeritageTip = (data, event) => {
-  heritageTipData.value = {
-    name: data.name || '未命名遗产',
-    period: data.period || '年代未知',
-    province: data.province || '未知政区',
-    clusterName: data.clusterName || ''
-  }
-  heritageTipStyle.value = event
-    ? { left: `${event.clientX + 14}px`, top: `${event.clientY - 30}px` }
-    : { left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }
-  heritageTipVisible.value = true
-  setTimeout(() => { heritageTipVisible.value = false }, 5000)
-}
-
-const showProvinceTip = (name, event) => {
-  const count = fullPointsData.value.filter((p) => String(p.province || '').includes(name)).length
-  provinceTipData.value = { name, count }
-  provinceTipStyle.value = event
-    ? { left: `${event.clientX + 14}px`, top: `${event.clientY - 30}px` }
-    : { left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }
-  provinceTipVisible.value = true
-  setTimeout(() => { provinceTipVisible.value = false }, 5000)
 }
 
 const applyProvinceHighlight = () => {
@@ -434,13 +383,6 @@ const samplePoints = (points, max) => {
   return sampled
 }
 
-const mixHex = (from, to, ratio) => {
-  const parse = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
-  const [r1, g1, b1] = parse(from)
-  const [r2, g2, b2] = parse(to)
-  const mix = (a, b) => Math.round(a + (b - a) * ratio).toString(16).padStart(2, '0')
-  return `#${mix(r1, r2)}${mix(g1, g2)}${mix(b1, b2)}`
-}
 const ERA_COLORS = [
   '#6E4B2A', '#8A5A2B', '#A06A2C', '#8F4A2C', '#A2432B',
   '#7F2F1D', '#5A4A7A', '#B23A2A', '#6E3B5A', '#2F4F6F',
@@ -634,7 +576,6 @@ const initChart = () => {
   }
   chart = echarts.init(chartContainer.value, null, { devicePixelRatio: Math.min(2, window.devicePixelRatio || 1) })
 
-  const view = INIT_VIEW.value
   chart.setOption({
     backgroundColor: 'transparent',
     tooltip: {
@@ -1139,50 +1080,7 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
-/* ---------------- 悬浮信息 ---------------- */
-.map-tip {
-  position: fixed;
-  z-index: 80;
-  min-width: 168px;
-  padding: 10px 12px;
-  background: rgba(255, 253, 248, 0.98);
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  box-shadow: 0 16px 40px -26px rgba(36, 31, 26, 0.7);
-  font-size: 11.5px;
-  color: var(--ink-2);
-}
-
-.tip-head {
-  font-family: var(--serif);
-  font-size: 13px;
-  color: var(--ink);
-  letter-spacing: 0.06em;
-  padding-bottom: 5px;
-  margin-bottom: 5px;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.tip-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  line-height: 1.7;
-}
-
-.tip-row span { color: var(--muted); }
-.tip-row b { font-weight: 500; color: var(--ink); }
-
-.tip-close {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-size: 10px;
-  cursor: pointer;
-}
+/* ---------------- ECharts 内置悬浮信息 ---------------- */
 
 :deep(.tip-box) { font-family: var(--sans); }
 :deep(.tip-title) {
