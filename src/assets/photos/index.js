@@ -213,26 +213,26 @@ export const PHOTO_LIST = [
   }
 })
 
-/** 聚类 ID → 代表性实景照片（按省域、类型与时代挑选） */
+/** 聚类 ID → 代表性实景照片（与当前 k=18 的 18 个簇一一对应，按省域、类型挑选） */
 export const CLUSTER_PHOTO_KEYS = {
-  3: 'foguang',
-  12: 'suzhou',
-  14: 'dayanta',
-  5: 'qufu',
-  10: 'hemudu',
-  16: 'songzanlin',
-  17: 'chengde',
-  11: 'tulou',
-  6: 'yinxu',
-  15: 'leshan',
   0: 'chenci',
-  7: 'shaolin',
-  9: 'feilaifeng',
-  1: 'hongshan',
-  2: 'banpo',
-  13: 'mogao',
+  1: 'suzhou',
+  2: 'hemudu',
+  3: 'tulou',
+  4: 'feilaifeng',
+  5: 'shaolin',
+  6: 'yinxu',
+  7: 'qufu',
   8: 'potala',
-  4: 'yungang'
+  9: 'nanchan',
+  10: 'banpo',
+  11: 'foguang',
+  12: 'chengde',
+  13: 'mogao',
+  14: 'dayanta',
+  15: 'leshan',
+  16: 'songzanlin',
+  17: 'hongshan'
 }
 
 export const PROVINCE_PHOTO_KEYS = {

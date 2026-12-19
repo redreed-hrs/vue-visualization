@@ -48,7 +48,7 @@
                   <span>权重 %</span>
                 </header>
                 <div ref="weightEl" class="atlas-chart atlas-chart-polar"></div>
-                <p class="atlas-note">12 维特征按权重缩放后进入加权距离；文物大类、起始朝代与经纬度权重居前。</p>
+                <p class="atlas-note">12 维特征按权重缩放后进入加权距离；当前权重居前的维度：{{ topWeightLabels }}。</p>
               </section>
 
               <section class="atlas-card">
@@ -124,18 +124,29 @@ const PALETTE = ['#8c6239', '#4e6e5d', '#9c4a32', '#5a6b7b', '#b0894e', '#6e5a73
 
 const report = computed(() => props.report)
 const features = computed(() => report.value?.featureWeights || [])
+const topWeightLabels = computed(() =>
+  [...features.value]
+    .sort((a, b) => (b.weight || 0) - (a.weight || 0))
+    .slice(0, 3)
+    .map((feature) => feature.name)
+    .join('、')
+)
 const clusterList = computed(() => (report.value?.clusters || []).map((cluster, index) => ({
   ...cluster,
   color: PALETTE[index % PALETTE.length]
 })))
 const clustersBySize = computed(() => [...clusterList.value].sort((a, b) => b.size - a.size))
+const bubbleLabelNames = computed(() => new Set(clustersBySize.value.slice(0, 6).map((cluster) => cluster.clusterName)))
 const ATLAS_SHORT_NAMES = {
   '华北-官式建筑': '官式',
+  '华北-官式建筑-2': '官式2',
   '华东-江南水乡': '江南',
   '西北-西北古建': '西北',
   '华中-中原官式': '中原',
   '华东-史前遗址': '史前',
+  '华东-史前遗址-2': '史前2',
   '西南-西南民族建筑': '民族',
+  '西南-西南民族建筑-2': '民族2',
   '东北-古遗址': '东北',
   '华东-江南水乡-2': '江南2',
   '华中-古遗址': '古遗址',
@@ -146,8 +157,10 @@ const ATLAS_SHORT_NAMES = {
   '华北-史前遗址': '史前2',
   '华北-史前遗址-2': '史前3',
   '西北-西北古遗址': '遗址',
+  '西北-西北古遗址-2': '遗址2',
   '青藏-高原藏建': '藏建',
-  '华北-石窟石刻': '石窟3'
+  '华北-石窟石刻': '石窟3',
+  '华北-近现代史迹': '近现代'
 }
 const shortClusterLabel = (name) =>
   ATLAS_SHORT_NAMES[name] || (name.split('-').slice(1).join('-') || name).slice(0, 3)
@@ -317,7 +330,7 @@ const renderRoseChart = () => {
     },
     title: {
       text: String(total),
-      subtext: '处国保 / 18 簇',
+      subtext: `处国保 / ${clusterList.value.length} 簇`,
       left: 'center',
       top: '39%',
       textStyle: { fontFamily: 'Songti SC, SimSun, serif', fontSize: 29, fontWeight: 600, color: '#3b2a18' },
@@ -382,8 +395,7 @@ const renderBubbleChart = () => {
       label: {
         show: true,
         formatter: (params) => {
-          const size = Array.isArray(params.value) ? params.value[1] : 0
-          if (size < 255) return ''
+          if (!bubbleLabelNames.value.has(params.name)) return ''
           return shortClusterLabel(params.name)
         },
         position: 'top',

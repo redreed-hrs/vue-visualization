@@ -746,7 +746,7 @@ const loadClusterReport = async () => {
   if (clusterReport.value || clusterLoading.value) return
   clusterLoading.value = true
   try {
-    clusterReport.value = await fetchClusteringReport(16)
+    clusterReport.value = await fetchClusteringReport(18)
     if (activeClusterId.value === null && clusterReport.value?.clusters?.length) {
       activeClusterId.value = clusterReport.value.clusters[0].clusterId
     }

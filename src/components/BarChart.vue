@@ -24,7 +24,6 @@ const shortLabel = (name) => {
   return name
     .replace('旧石器时代', '旧石器')
     .replace('新石器时代', '新石器')
-    .replace('西周春秋', '西周')
     .replace('近现代重要史迹及代表性建筑', '近现代')
     .slice(0, 5)
 }

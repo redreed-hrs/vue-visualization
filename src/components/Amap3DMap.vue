@@ -141,7 +141,7 @@
                 <span class="chain-trend" :class="trendClass(chain.trend)">{{ chain.trend }}</span>
               </article>
             </div>
-            <p class="evo-note">按起始时代归档---逐朝代聚类后以质心距离（≤ 700 km）匹配演化链</p>
+            <p class="evo-note">按起始时代归档---逐朝代聚类后以质心距离（≤ 500 km）匹配演化链</p>
           </div>
         </div>
       </div>
@@ -162,11 +162,11 @@ const props = defineProps({
 })
 
 /* ---------------- 常量 ---------------- */
-const CLUSTER_K = 16
+const CLUSTER_K = 18
 const EVOLUTION_K = 4
 const MAX_DISPLAY_POINTS = 300
 const PERIODS = [
-  '旧石器时代', '新石器时代', '夏', '商', '西周', '战国', '秦', '汉',
+      '旧石器时代', '新石器时代', '夏', '商', '西周春秋', '战国', '秦', '汉',
   '三国', '晋', '南北朝', '隋', '唐', '五代', '宋', '辽', '金', '元', '明', '清'
 ]
 const CLUSTER_PALETTE = [

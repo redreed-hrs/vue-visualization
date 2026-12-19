@@ -123,15 +123,15 @@ const props = defineProps({
 const emit = defineEmits(['update:visible'])
 
 const YEAR_MIN = -3000
-const YEAR_MAX = 1912
+const YEAR_MAX = 1911
 
 const DYNASTIES = [
   { name: '旧石器时代', start: -3000, end: -2500 },
   { name: '新石器时代', start: -2500, end: -2070 },
   { name: '夏', start: -2070, end: -1600 },
   { name: '商', start: -1600, end: -1046 },
-  { name: '西周', start: -1046, end: -771 },
-  { name: '战国', start: -770, end: -221 },
+  { name: '西周春秋', start: -1046, end: -476 },
+  { name: '战国', start: -475, end: -221 },
   { name: '秦', start: -221, end: -207 },
   { name: '汉', start: -206, end: 220 },
   { name: '三国', start: 220, end: 280 },
@@ -145,11 +145,11 @@ const DYNASTIES = [
   { name: '金', start: 1115, end: 1234 },
   { name: '元', start: 1271, end: 1368 },
   { name: '明', start: 1368, end: 1644 },
-  { name: '清', start: 1636, end: 1912 }
+  { name: '清', start: 1644, end: 1911 }
 ]
 // 朝代重叠区间（宋/辽/金、五代/辽）下，给每个朝代一个可被年份映射命中的代表年份
 const SAMPLE_YEARS = {
-  旧石器时代: -2800, 新石器时代: -2300, 夏: -1800, 商: -1300, 西周: -900, 战国: -500,
+  旧石器时代: -2800, 新石器时代: -2300, 夏: -1800, 商: -1300, 西周春秋: -900, 战国: -500,
   秦: -214, 汉: 100, 三国: 250, 晋: 350, 南北朝: 500, 隋: 600, 唐: 715, 五代: 910,
   宋: 1000, 辽: 940, 金: 1150, 元: 1300, 明: 1500, 清: 1750
 }
