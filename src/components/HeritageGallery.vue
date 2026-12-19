@@ -45,8 +45,8 @@
                     <span class="hg-card-wash"></span>
                     <span class="hg-card-index">{{ String(index + 1).padStart(2, '0') }}</span>
                     <span class="hg-patch" aria-hidden="true">
-                      <img :src="brushPatch" alt="" />
-                      <b>{{ photo.glyph }}</b>
+                      <img :src="glyphShapeSrc(photo)" alt="" />
+                      <b :class="`glyph-${glyphShapeOf(photo)}`">{{ photo.glyph }}</b>
                     </span>
                   </div>
                   <figcaption>
@@ -56,7 +56,7 @@
                 </figure>
               </div>
               <p class="hg-credit">
-                实景图片来自 Wikimedia Commons，经设色、纸纹与笔触题签处理，仅作教学展示与地域、形制对照。
+                实景图片来自 Wikimedia Commons，经设色、纸纹与建筑形制题签处理，仅作教学展示与地域、形制对照。
                 点击任意图录可放大并查看来源。
               </p>
             </div>
@@ -86,8 +86,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
-import { PHOTO_LIST } from '../assets/photos'
-import brushPatch from '../assets/brush-patch.svg'
+import { PHOTO_LIST, glyphShapeOf, glyphShapeSrc } from '../assets/photos'
 
 const props = defineProps({
   visible: { type: Boolean, default: false }
@@ -403,8 +402,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   left: 50%;
   top: 48%;
   z-index: 1;
-  width: 62px;
-  height: 62px;
+  width: 68px;
+  height: 68px;
   transform: translate(-50%, -50%) rotate(-2.5deg);
   display: flex;
   align-items: center;
@@ -426,7 +425,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   position: relative;
   z-index: 1;
   font-family: 'STKaiti', 'KaiTi', 'Kaiti SC', var(--serif);
-  font-size: 29px;
+  font-size: 30px;
   font-weight: 500;
   line-height: 1;
   color: #23180f;

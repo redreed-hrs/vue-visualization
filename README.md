@@ -17,13 +17,13 @@
 | 右下 | 聚类画像概览（轮廓系数、DBI；18 张簇卡片纵向自动轮播，选中翻面显示简介，悬停暂停，滚轮可手动翻看） | `/api/heritage/clusters` |
 | 放大视图 | 财政折线、3D 地图（聚类图例 + 时空演化）、省份柱状图、聚类画像网格 | `/api/heritage/evolution` |
 | 时空名录 | 公元年份时间轴 + 朝代段 + 3D 文保点名称球（拖动旋转、换一批），详情附实景参考 | `/api/heritage/by-period` |
-| 实景长廊 / 聚类画像 | 国风图录版式（竖排题签、矿物竖条、照片设色 + 纸纹 + 笔触字印）；18 簇独立照片的横向长卷 + 卷轴抽开动效 + 滚轮翻卷 + 12 维特征权重 | 本地照片资源 + `/api/heritage/clusters` |
+| 实景长廊 / 聚类画像 | 国风图录版式（竖排题签、矿物竖条、照片设色 + 纸纹 + 按建筑形制绘制的题签与字形变化）；18 簇独立照片的横向长卷 + 卷轴抽开动效 + 滚轮翻卷 + 12 维特征权重 | 本地照片资源 + `/api/heritage/clusters` |
 | 算法图谱 | K-Means++ 四步流程；特征权重极坐标、簇规模玫瑰图、覆盖半径×规模气泡图、跨朝代演化热力与洞见 | `/api/heritage/clusters`、`/api/heritage/evolution` |
 
 视觉规范见 `src/style.css` 顶部的设计令牌：宣纸 `#efe5cf`、卡片 `#fbf6e9`、墨 `#2b2118`、
 朱砂 `#a2432b`、描金 `#b0894a`、墨绿 `#25362f`、2px 圆角；标题用宋体、数据用无衬线，数字启用 `tabular-nums`。
 顶栏远山与卡片云纹分别取自 `src/assets/mountains.svg`、`src/assets/cloud.svg`。
-实景照片位于 `src/assets/photos/`，省级配图位于 `src/assets/photos/provinces/`，来源与文件名见 `src/assets/photos/index.js` 与根目录 `docs/province-photo-credits.md`（Wikimedia Commons 开放许可，仅作教学展示）；`src/assets/art-paper.png` 与 `src/assets/brush-patch.svg` 负责纸纹和笔触题签。
+实景照片位于 `src/assets/photos/`，省级配图位于 `src/assets/photos/provinces/`，建筑形制题签位于 `src/assets/glyphs/`，来源与文件名见 `src/assets/photos/index.js` 与根目录 `docs/province-photo-credits.md`（Wikimedia Commons 开放许可，仅作教学展示）；`src/assets/art-paper.png` 负责纸纹，`brush-patch.svg` 仅作无匹配形制时的兜底。
 
 
 ## 关键目录
@@ -41,7 +41,7 @@ src/
 │  ├─ HeritageGallery.vue    国保实景长廊：国风图录 + 灯箱
 │  ├─ ClusterAtlas.vue       加权 K-Means++ 算法图谱（极坐标/玫瑰/气泡/演化热力）
 │  └─ js/                    中国地图 GeoJSON 与图表汇总数据
-└─ assets/photos/            22 幅遗产实景 + provinces/ 18 幅省级配图；聚类每簇独立
+└─ assets/photos/            22 幅遗产实景 + provinces/ 19 幅省级配图；聚类每簇独立
 └─ App.vue                   仪表盘布局与卡片交互
 ```
 

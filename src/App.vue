@@ -259,8 +259,8 @@
                       <span class="cluster-portrait-wash"></span>
                       <span class="cluster-portrait-grain"></span>
                       <span class="cluster-portrait-patch" aria-hidden="true">
-                        <img :src="brushPatch" alt="" />
-                        <b>{{ clusterPhoto(activeCluster).glyph }}</b>
+                        <img :src="glyphShapeSrc(clusterPhoto(activeCluster))" alt="" />
+                        <b :class="`glyph-${glyphShapeOf(clusterPhoto(activeCluster))}`">{{ clusterPhoto(activeCluster).glyph }}</b>
                       </span>
                       <div class="cluster-portrait-shade"></div>
                       <div class="cluster-portrait-caption">
@@ -429,7 +429,9 @@
               >
                 <img :src="provincePhoto(currentProvince).src" :alt="`${provincePhoto(currentProvince).title} 实景参考`" />
               </span>
-              <span v-else class="province-photo-chip national-chip" aria-hidden="true">全</span>
+              <span v-else class="province-photo-chip national-chip" title="全国地图">
+                <img :src="chinaSilhouette" alt="中国地图轮廓" />
+              </span>
               {{ queryMode === 'province' ? currentProvince : '全国' }}<span class="modal-sub">保护单位名录{{ queryMode === 'national' ? '---全国查询' : '' }}---共 {{ filteredProvinceList.length }} 处</span>
             </div>
             <div class="modal-tools">
@@ -451,7 +453,7 @@
             <template v-else>
               <table class="data-table">
                 <colgroup v-if="queryMode === 'province'">
-                  <col style="width: 54px" />
+                  <col style="width: 60px" />
                   <col style="width: 20%" />
                   <col style="width: 9%" />
                   <col style="width: 24%" />
@@ -461,15 +463,15 @@
                   <col style="width: 12%" />
                 </colgroup>
                 <colgroup v-else>
-                  <col style="width: 46px" />
-                  <col style="width: 19%" />
-                  <col style="width: 9%" />
+                  <col style="width: 72px" />
+                  <col style="width: 18%" />
+                  <col style="width: 11%" />
                   <col style="width: 8%" />
-                  <col style="width: 19%" />
-                  <col style="width: 14%" />
+                  <col style="width: 16%" />
+                  <col style="width: 15%" />
                   <col style="width: 7%" />
                   <col style="width: 12%" />
-                  <col style="width: 12%" />
+                  <col style="width: 13%" />
                 </colgroup>
                 <thead>
                   <tr>
@@ -480,13 +482,13 @@
                   <tr v-for="(item, idx) in paginatedProvinceList" :key="idx">
                     <td class="num">{{ (provinceCurrentPage * provincePageSize) + idx + 1 }}</td>
                     <td class="strong" :title="item.name">{{ item.name || '—' }}</td>
-                    <td v-if="queryMode === 'national'">{{ item.province || '—' }}</td>
-                    <td>{{ item.period || '—' }}</td>
+                    <td v-if="queryMode === 'national'" :title="item.province">{{ item.province || '—' }}</td>
+                    <td :title="item.period">{{ item.period || '—' }}</td>
                     <td :title="item.address">{{ item.address || '—' }}</td>
-                    <td>{{ item.type || '—' }}</td>
-                    <td>{{ item.batch || '—' }}</td>
-                    <td>{{ item.city || '—' }}</td>
-                    <td>{{ item.county || '—' }}</td>
+                    <td :title="item.type">{{ item.type || '—' }}</td>
+                    <td :title="item.batch">{{ item.batch || '—' }}</td>
+                    <td :title="item.city">{{ item.city || '—' }}</td>
+                    <td :title="item.county">{{ item.county || '—' }}</td>
                   </tr>
                   <tr v-if="filteredProvinceList.length === 0">
                     <td :colspan="queryMode === 'national' ? 9 : 8" class="empty">{{ searchKeyword ? '没有匹配的保护单位' : (queryMode === 'national' ? '全国暂无数据' : '该省份暂无数据') }}</td>
@@ -532,9 +534,9 @@ import officialHeritageCounts from './components/js/officialHeritageCounts.json'
 import dynastyCountMap from './components/js/dynastyData.json'
 import yearlyBudgetData from './components/js/yearlyBudgetData.json'
 import allBudgetProvinces from './components/js/allBudgetProvinces.json'
+import chinaSilhouette from './assets/china-silhouette.svg'
 import { fetchClusteringReport, fetchProvinceDetail, fetchAllHeritageDetails } from './api'
-import { clusterPhoto, provincePhoto } from './assets/photos'
-import brushPatch from './assets/brush-patch.svg'
+import { clusterPhoto, provincePhoto, glyphShapeOf, glyphShapeSrc } from './assets/photos'
 
 /* ---------------- 顶栏时钟 ---------------- */
 const currentDate = ref('')
@@ -1814,10 +1816,13 @@ onUnmounted(() => {
   place-items: center;
   background: linear-gradient(145deg, #a2432b, #7e3322);
   border-color: #d9b877;
-  color: #f2e7ce;
-  font-family: var(--serif);
-  font-size: 20px;
   box-shadow: inset 0 0 0 1px rgba(255, 240, 214, 0.4);
+}
+
+.province-photo-chip.national-chip img {
+  padding: 4px;
+  object-fit: contain;
+  filter: brightness(0.98);
 }
 
 .province-modal {
@@ -2798,6 +2803,9 @@ onUnmounted(() => {
   text-align: center;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
+  padding: 0 4px;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .data-table .strong {

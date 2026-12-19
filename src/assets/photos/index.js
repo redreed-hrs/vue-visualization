@@ -6,7 +6,7 @@ import dayanta from './dayanta.jpg'
 import feilaifeng from './feilaifeng.jpg'
 import foguang from './foguang.jpg'
 import hemudu from './hemudu.jpg'
-import hongshan from './hongshan.jpg'
+import goguryeo from './goguryeo.jpg'
 import leshan from './leshan.jpg'
 import mogao from './mogao.jpg'
 import nanchan from './nanchan.jpg'
@@ -20,7 +20,20 @@ import tulou from './tulou.jpg'
 import yinxu from './yinxu.jpg'
 import yungang from './yungang.jpg'
 import zhongshan from './zhongshan_mausoleum.jpg'
+import brushPatch from '../brush-patch.svg'
+import glyphHall from '../glyphs/hall.svg'
+import glyphPagoda from '../glyphs/pagoda.svg'
+import glyphBridge from '../glyphs/bridge.svg'
+import glyphGarden from '../glyphs/garden.svg'
+import glyphCave from '../glyphs/cave.svg'
+import glyphPalace from '../glyphs/palace.svg'
+import glyphAltar from '../glyphs/altar.svg'
+import glyphHouse from '../glyphs/house.svg'
+import glyphEarthwork from '../glyphs/earthwork.svg'
+import glyphTulou from '../glyphs/tulou.svg'
+import glyphMausoleum from '../glyphs/mausoleum.svg'
 import provTianjinDule from './provinces/tianjin_duletemple.jpg'
+import provLiaoningShenyang from './provinces/shenyang_palace.jpg'
 import provNeimengguDazhao from './provinces/neimenggu_dazhaotemple.jpg'
 import provJilinChangbai from './provinces/jilin_changbai.jpg'
 import provHeilongjiangSophia from './provinces/heilongjiang_sophia.jpg'
@@ -46,11 +59,14 @@ import provTaiwanMuseum from './provinces/taiwan_museum.jpg'
 export const HERITAGE_PHOTOS = {
   banpo: {
     src: banpo,
-    glyph: '陶',
-    title: '半坡遗址出土陶器',
+    glyph: '舍',
+    title: '半坡遗址房屋基址',
     place: '陕西---西安',
-    caption: '新石器时代仰韶文化，半坡遗址出土的彩陶器物。',
-    file: 'Banpo_bowl.jpg'
+    caption: '新石器时代半坡聚落的房屋基址，半地穴式营造方式的实物见证。',
+    file: 'Building House ...6000 years old (8660185541).jpg',
+    license: 'CC BY 2.0',
+    artist: 'momo from Hong Kong',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Building_House_...6000_years_old_(8660185541).jpg'
   },
   chenci: {
     src: chenci,
@@ -190,27 +206,36 @@ export const HERITAGE_PHOTOS = {
   },
   hemudu: {
     src: hemudu,
-    glyph: '灶',
-    title: '河姆渡文化陶灶',
+    glyph: '榭',
+    title: '河姆渡遗址干栏式建筑基址',
     place: '浙江---余姚',
-    caption: '新石器时代河姆渡文化陶灶，河姆渡遗址出土，现藏浙江省博物馆。',
-    file: 'Pottery_stove_from_the_Hemudu_culture(Neolithic)_in_Zhejiang_Museum.JPG'
+    caption: '河姆渡聚落干栏式木构建筑基址，反映南方史前木构营造传统。',
+    file: '2023-03-18 河姆渡遗址发掘现场 02.jpg',
+    license: 'CC BY-SA 4.0',
+    artist: '源義信',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:2023-03-18_河姆渡遗址发掘现场_02.jpg'
   },
-  hongshan: {
-    src: hongshan,
-    glyph: '龙',
-    title: '红山文化玉猪龙',
-    place: '辽宁---朝阳',
-    caption: '新石器时代红山文化玉猪龙，红山先民礼制与信仰的象征。',
-    file: 'Cultura_di_hongshan_(neolitico),_oggetto_rituale_zhulong_(dragone-maiale)_in_nefrite,_da_lianing,_3500_ac._ca.JPG'
+  goguryeo: {
+    src: goguryeo,
+    glyph: '城',
+    title: '高句丽王城宫殿遗址',
+    place: '吉林---集安',
+    caption: '高句丽王城宫殿建筑的考古基址，山城与宫殿制度的重要见证。',
+    file: 'Palace ruins in the Goguryeo ruins park.jpg',
+    license: 'CC BY-SA 4.0',
+    artist: 'Prcshaw',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Palace_ruins_in_the_Goguryeo_ruins_park.jpg'
   },
   yinxu: {
     src: yinxu,
-    glyph: '殷',
-    title: '殷墟世界文化遗产碑',
+    glyph: '殿',
+    title: '殷墟宫殿宗庙遗址基址',
     place: '河南---安阳',
-    caption: '商代晚期都城遗址，甲骨文与青铜文明的重要见证。',
-    file: 'Yinxu_Royal_Tombs_(53565240593).jpg'
+    caption: '商代晚期王都宫殿宗庙区的夯土基址，见证都邑规划与高台营造。',
+    file: 'Yinxu Palace Foundation (45144971564).jpg',
+    license: 'CC0',
+    artist: 'Gary Todd',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Yinxu_Palace_Foundation_(45144971564).jpg'
   },
   zhongshan: {
     src: zhongshan,
@@ -225,7 +250,50 @@ export const HERITAGE_PHOTOS = {
   }
 }
 
-/** 省级名录配图：与 16 个既有遗产实景图组成 34 套唯一图片，避免跨省重复。 */
+export const GLYPH_SHAPES = {
+  hall: glyphHall,
+  pagoda: glyphPagoda,
+  bridge: glyphBridge,
+  garden: glyphGarden,
+  cave: glyphCave,
+  palace: glyphPalace,
+  altar: glyphAltar,
+  house: glyphHouse,
+  earthwork: glyphEarthwork,
+  tulou: glyphTulou,
+  mausoleum: glyphMausoleum,
+  brush: brushPatch
+}
+
+const GLYPH_SHAPE_BY_TITLE = {
+  '佛光寺东大殿': 'hall',
+  '布达拉宫': 'palace',
+  '田螺坑土楼群': 'tulou',
+  '拙政园': 'garden',
+  '云冈石窟': 'cave',
+  '莫高窟': 'cave',
+  '大雁塔': 'pagoda',
+  '曲阜孔庙': 'hall',
+  '天坛': 'altar',
+  '陈家祠': 'hall',
+  '程阳永济桥': 'bridge',
+  '避暑山庄': 'garden',
+  '乐山大佛': 'cave',
+  '飞来峰造像': 'cave',
+  '南禅寺大殿': 'hall',
+  '少林寺': 'hall',
+  '松赞林寺': 'palace',
+  '半坡遗址房屋基址': 'house',
+  '河姆渡遗址干栏式建筑基址': 'house',
+  '高句丽王城宫殿遗址': 'palace',
+  '殷墟宫殿宗庙遗址基址': 'earthwork',
+  '中山陵祭堂': 'mausoleum'
+}
+
+export const glyphShapeOf = (photo) => GLYPH_SHAPE_BY_TITLE[photo?.title] || 'brush'
+export const glyphShapeSrc = (photo) => GLYPH_SHAPES[glyphShapeOf(photo)]
+
+/** 省级名录配图：与 15 个既有遗产实景图及 19 张新增图组成 34 套唯一图片，避免跨省重复。 */
 const PROVINCE_ONLY_PHOTOS = {
   tianjin_duletemple: {
     src: provTianjinDule, title: '独乐寺', place: '天津---蓟州', file: 'Dule Temple 1.jpg',
@@ -236,6 +304,12 @@ const PROVINCE_ONLY_PHOTOS = {
     src: provNeimengguDazhao, title: '大召寺', place: '内蒙古---呼和浩特', file: 'Dazhao Temple 20230730.jpg',
     license: 'CC BY 4.0', artist: 'Huangdan2060',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Dazhao_Temple_20230730.jpg'
+  },
+  shenyang: {
+    src: provLiaoningShenyang, title: '沈阳故宫', place: '辽宁---沈阳',
+    file: 'Shenyang Imperial Palace Museum 24361-Shenyang (49052231206).jpg',
+    license: 'CC BY 2.0', artist: 'xiquinhosilva',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Shenyang_Imperial_Palace_Museum_24361-Shenyang_(49052231206).jpg'
   },
   jilin_changbai: {
     src: provJilinChangbai, title: '长白山天池', place: '吉林---长白山', file: 'Tianchi Changbai.JPG',
@@ -323,7 +397,7 @@ const PHOTO_ORDER = [
   'foguang', 'potala', 'tulou', 'suzhou', 'yungang', 'mogao',
   'dayanta', 'qufu', 'tiantan', 'chenci', 'chengyang', 'chengde',
   'leshan', 'feilaifeng', 'nanchan', 'shaolin', 'songzanlin', 'banpo',
-  'hemudu', 'hongshan', 'yinxu', 'zhongshan'
+  'hemudu', 'goguryeo', 'yinxu', 'zhongshan'
 ]
 
 export const PHOTO_LIST = [
@@ -356,7 +430,7 @@ export const CLUSTER_PHOTO_KEYS = {
   14: 'mogao',
   15: 'songzanlin',
   16: 'leshan',
-  17: 'hongshan'
+  17: 'goguryeo'
 }
 
 /** 聚类名称 → 代表性实景照片（当前 k=18 的稳定映射）。 */
@@ -379,7 +453,7 @@ export const CLUSTER_PHOTO_BY_NAME = {
   '西北-西北古建': 'dayanta',
   '西南-西南民族建筑': 'songzanlin',
   '西南-石窟石刻': 'leshan',
-  '东北-古遗址': 'hongshan'
+  '东北-古遗址': 'goguryeo'
 }
 
 export const PROVINCE_PHOTO_KEYS = {
@@ -388,7 +462,7 @@ export const PROVINCE_PHOTO_KEYS = {
   河北: 'chengde',
   山西: 'foguang',
   内蒙古: 'neimenggu_dazhaotemple',
-  辽宁: 'hongshan',
+  辽宁: 'shenyang',
   吉林: 'jilin_changbai',
   黑龙江: 'heilongjiang_sophia',
   上海: 'shanghai_yuyuan',

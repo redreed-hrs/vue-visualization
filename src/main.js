@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import './style.css'
+import './assets/glyphs/glyph.css'
 
 // ECharts-GL 的 2D 画布会做像素读回，提前声明 willReadFrequently，避免浏览器性能告警
 const originalGetContext = HTMLCanvasElement.prototype.getContext

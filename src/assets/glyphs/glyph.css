@@ -1,0 +1,13 @@
+/* 建筑形制对应的题签字形变化（与 glyphs/*.svg 的轮廓配套） */
+.glyph-hall { transform: scale(1.04); }
+.glyph-pagoda { transform: scaleX(0.88) scaleY(1.13); }
+.glyph-bridge { transform: scaleX(1.18) scaleY(0.88) rotate(-2deg); }
+.glyph-garden { transform: rotate(-4deg); }
+.glyph-cave { transform: skewX(-5deg); font-family: 'STFangsong', 'FangSong', serif; }
+.glyph-palace { transform: scale(1.08); }
+.glyph-altar { transform: scale(0.94) rotate(3deg); }
+.glyph-house { transform: rotate(-2deg); font-family: 'LiSu', 'STLiti', 'KaiTi', serif; }
+.glyph-earthwork { transform: scale(1.02) rotate(1.5deg); font-family: 'STSong', 'SimSun', serif; }
+.glyph-tulou { transform: scale(0.95) rotate(4deg); }
+.glyph-mausoleum { transform: scale(0.97); font-family: 'STSong', 'SimSun', serif; }
+.glyph-brush { transform: rotate(-3deg); }
