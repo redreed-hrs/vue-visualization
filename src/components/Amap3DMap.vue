@@ -871,16 +871,21 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 2px;
   left: 2px;
-  right: 112px;
+  right: 128px;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  align-content: flex-start;
   gap: 1px;
-  overflow-x: auto;
+  row-gap: 1px;
+  overflow: visible;
   scrollbar-width: none;
   padding: 2px 0;
   z-index: 6;
-  mask-image: linear-gradient(90deg, #000 94%, transparent);
 }
+
+/* 放大视图多一个「分省」按钮，给工具栏留出完整空间，避免压住朝代按钮 */
+.map-shell.expanded .era-strip { right: 178px; }
 
 .era-strip::-webkit-scrollbar { display: none; }
 
@@ -888,7 +893,7 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
   border: 0;
   background: none;
-  padding: 3px 6px;
+  padding: 3px 4px;
   font-size: 9.5px;
   letter-spacing: 0.04em;
   color: var(--ink-3);
@@ -1463,7 +1468,15 @@ onBeforeUnmount(() => {
   color: var(--muted);
 }
 @media (max-width: 1180px) {
-  .era-strip { right: 100px; }
   .cluster-panel { width: 210px; }
+}
+
+@media (max-width: 1280px) {
+  .era-strip { gap: 0; row-gap: 1px; }
+  .era-chip { padding: 3px 3px; font-size: 9px; letter-spacing: 0.02em; }
+}
+
+@media (max-width: 1200px) {
+  .era-chip { padding: 2px 3px; }
 }
 </style>
