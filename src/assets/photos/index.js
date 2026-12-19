@@ -213,7 +213,7 @@ export const PHOTO_LIST = [
   }
 })
 
-/** 聚类 ID → 代表性实景照片（与当前 k=18 的 18 个簇一一对应，按省域、类型挑选） */
+/** 聚类 ID → 代表性实景照片（兜底；优先按聚类名称匹配，避免重算后 ID 漂移） */
 export const CLUSTER_PHOTO_KEYS = {
   0: 'chenci',
   1: 'suzhou',
@@ -221,8 +221,8 @@ export const CLUSTER_PHOTO_KEYS = {
   3: 'tulou',
   4: 'feilaifeng',
   5: 'shaolin',
-  6: 'yinxu',
-  7: 'qufu',
+  6: 'qufu',
+  7: 'yinxu',
   8: 'potala',
   9: 'nanchan',
   10: 'banpo',
@@ -230,9 +230,31 @@ export const CLUSTER_PHOTO_KEYS = {
   12: 'chengde',
   13: 'mogao',
   14: 'dayanta',
-  15: 'leshan',
-  16: 'songzanlin',
+  15: 'songzanlin',
+  16: 'leshan',
   17: 'hongshan'
+}
+
+/** 聚类名称 → 代表性实景照片（当前 k=18 的稳定映射）。 */
+export const CLUSTER_PHOTO_BY_NAME = {
+  '华南-岭南建筑': 'chenci',
+  '华东-江南水乡': 'suzhou',
+  '华东-史前遗址': 'hemudu',
+  '华东-江南水乡-2': 'tulou',
+  '华东-史前遗址-2': 'feilaifeng',
+  '华中-中原官式': 'shaolin',
+  '华中-古遗址-2': 'qufu',
+  '华中-古遗址': 'yinxu',
+  '青藏-高原藏建': 'potala',
+  '华北-官式建筑-2': 'nanchan',
+  '华北-史前遗址': 'banpo',
+  '华北-官式建筑': 'foguang',
+  '华北-史前遗址-2': 'chengde',
+  '西北-西北古遗址': 'mogao',
+  '西北-西北古建': 'dayanta',
+  '西南-西南民族建筑': 'songzanlin',
+  '西南-石窟石刻': 'leshan',
+  '东北-古遗址': 'hongshan'
 }
 
 export const PROVINCE_PHOTO_KEYS = {
@@ -272,7 +294,8 @@ export const PROVINCE_PHOTO_KEYS = {
 const findPhoto = (key) => HERITAGE_PHOTOS[key] || HERITAGE_PHOTOS.foguang
 
 export const clusterPhoto = (cluster) =>
-  HERITAGE_PHOTOS[CLUSTER_PHOTO_KEYS[cluster?.clusterId]] || HERITAGE_PHOTOS.foguang
+  HERITAGE_PHOTOS[CLUSTER_PHOTO_BY_NAME[cluster?.clusterName] || CLUSTER_PHOTO_KEYS[cluster?.clusterId]] ||
+  HERITAGE_PHOTOS.foguang
 
 export const provincePhoto = (province) => findPhoto(PROVINCE_PHOTO_KEYS[String(province || '').replace(/[省市]$/, '')])
 

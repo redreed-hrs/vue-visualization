@@ -106,15 +106,13 @@
                           </span>
                           <span class="cf-main">
                             <b>{{ cluster.clusterName }}</b>
-                            <i>{{ cluster.dominantType }}---{{ cluster.dominantEra }}---覆盖半径 {{ Math.round(cluster.radiusKm) }} km</i>
+                            <i :title="clusterEraTitle(cluster)">{{ cluster.dominantType }}---{{ clusterEraText(cluster, 2, false) }}---覆盖半径 {{ Math.round(cluster.radiusKm) }} km</i>
                           </span>
                           <span class="cf-size">{{ cluster.size }}</span>
                         </div>
                         <div class="cluster-flip-face back">
                           <span class="cf-back-name">{{ cluster.clusterName }}</span>
-                          <span class="cf-back-meta">
-                            {{ cluster.dominantType }}---{{ cluster.dominantEra }}---{{ cluster.dominantFunction }}
-                          </span>
+                          <span class="cf-back-meta" :title="clusterEraTitle(cluster)">{{ cluster.dominantType }}---{{ clusterEraText(cluster, 3, true) }}---{{ cluster.dominantFunction }}</span>
                           <span class="cf-back-sample">
                             代表：{{ (cluster.samples || []).slice(0, 2).join('、') || '—' }}
                           </span>
@@ -264,7 +262,7 @@
                       <div class="cluster-portrait-caption">
                         <span class="cluster-portrait-kicker">CLUSTER {{ String(activeCluster.clusterId).padStart(2, '0') }}---实景画像</span>
                         <h2>{{ activeCluster.clusterName }}</h2>
-                        <p>{{ activeCluster.dominantType }}---{{ activeCluster.dominantEra }}---{{ activeCluster.dominantFunction }}</p>
+                        <p :title="clusterEraTitle(activeCluster)">{{ activeCluster.dominantType }}---{{ clusterEraText(activeCluster, 3, true) }}---{{ activeCluster.dominantFunction }}</p>
                       </div>
                       <span class="cluster-portrait-credit">
                         {{ clusterPhoto(activeCluster).title }}---{{ clusterPhoto(activeCluster).place }}---图片来源：Wikimedia Commons
@@ -325,7 +323,6 @@
                   </div>
                 </section>
               </div>
-              <p class="source">算法：分层空间约束---加权 K-Means++（β = 3，12 维时空特征，8 个营造文化大区）---实景图为地域与形制的对照参考</p>
             </div>
 
             <div v-else-if="expandType === 'dynastyTimeline'" class="expand-fill dynasty-expand">
@@ -741,6 +738,29 @@ const maxFeatureWeight = computed(() =>
 )
 const CLUSTER_COLORS = ['#8c6239', '#4e6e5d', '#9c4a32', '#5a6b7b', '#b0894e', '#6e5a73', '#7a7b4f', '#a65e4a', '#3f5e63', '#8e6e8a']
 const clusterColor = (index) => CLUSTER_COLORS[index % CLUSTER_COLORS.length]
+
+const clusterEraDistribution = (cluster) => {
+  const distribution = Array.isArray(cluster?.eraDistribution) ? cluster.eraDistribution : []
+  if (distribution.length) return distribution
+  return cluster?.dominantEra ? [{ name: cluster.dominantEra, count: cluster.size || 0 }] : []
+}
+
+const clusterEraText = (cluster, limit = 3, withCounts = true) => {
+  const distribution = clusterEraDistribution(cluster)
+  if (!distribution.length) return '年代未知'
+  const shown = distribution.slice(0, limit)
+  const text = shown
+    .map((era) => withCounts ? `${era.name}（${era.count}）` : era.name)
+    .join('、')
+  return distribution.length > limit ? `${text} 等${distribution.length}个时代` : text
+}
+
+const clusterEraTitle = (cluster) => {
+  const distribution = clusterEraDistribution(cluster)
+  return distribution.length
+    ? `起始时代构成：${distribution.map((era) => `${era.name} ${era.count} 处`).join('、')}`
+    : '起始朝代数据缺失'
+}
 
 const loadClusterReport = async () => {
   if (clusterReport.value || clusterLoading.value) return
@@ -1915,16 +1935,11 @@ onUnmounted(() => {
   overflow-y: hidden;
   scroll-snap-type: x proximity;
   gap: 6px;
-  padding-bottom: 4px;
-  scrollbar-width: thin;
-  scrollbar-color: #b0894e #eee2cc;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-.cluster-filmstrip::-webkit-scrollbar { height: 6px; }
-.cluster-filmstrip::-webkit-scrollbar-track { background: #eee2cc; }
-.cluster-filmstrip::-webkit-scrollbar-thumb { background: #b0894e; border-radius: 3px; }
-
-.cluster-filmstrip::-webkit-scrollbar-thumb:hover { background: #a2432b; }
+.cluster-filmstrip::-webkit-scrollbar { display: none; }
 
 .cluster-chip {
   flex: 0 0 112px;
@@ -2257,11 +2272,11 @@ onUnmounted(() => {
 .cluster-portrait-info {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 16px 18px;
+  gap: 11px;
+  padding: 14px 18px;
   min-width: 0;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden;
   background: linear-gradient(180deg, #fffefb, #faf4e6);
 }
 
@@ -2417,6 +2432,14 @@ onUnmounted(() => {
   border-top: 1px solid var(--line-soft);
   font-size: 9.5px;
   color: var(--muted);
+}
+
+@media (max-height: 760px) {
+  .cluster-portrait-info { gap: 8px; padding: 10px 14px; }
+  .cluster-portrait-figures { padding-bottom: 8px; }
+  .cluster-fact i, .cluster-weights > i { margin-bottom: 4px; }
+  .cluster-sample-list { gap: 3px; }
+  .cluster-portrait-notes { padding-top: 6px; }
 }
 
 @media (max-width: 1180px) {
