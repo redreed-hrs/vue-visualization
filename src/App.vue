@@ -2324,8 +2324,8 @@ onUnmounted(() => {
   top: 20px;
   left: 20px;
   z-index: 4;
-  width: 74px;
-  height: 74px;
+  width: 96px;
+  height: 96px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2344,7 +2344,7 @@ onUnmounted(() => {
   position: relative;
   z-index: 1;
   font-family: 'STKaiti', 'KaiTi', 'Kaiti SC', var(--serif);
-  font-size: 37px;
+  font-size: 32px;
   font-weight: 500;
   line-height: 1;
   color: #23180f;

@@ -41,7 +41,7 @@ src/
 │  ├─ HeritageGallery.vue    国保实景长廊：国风图录 + 灯箱
 │  ├─ ClusterAtlas.vue       加权 K-Means++ 算法图谱（极坐标/玫瑰/气泡/演化热力）
 │  └─ js/                    中国地图 GeoJSON 与图表汇总数据
-└─ assets/photos/            22 幅遗产实景 + provinces/ 19 幅省级配图；聚类每簇独立
+└─ assets/photos/            22 幅遗产实景 + provinces/ 20 幅省级配图；聚类每簇独立
 └─ App.vue                   仪表盘布局与卡片交互
 ```
 

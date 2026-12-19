@@ -402,8 +402,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   left: 50%;
   top: 48%;
   z-index: 1;
-  width: 68px;
-  height: 68px;
+  width: 86px;
+  height: 86px;
   transform: translate(-50%, -50%) rotate(-2.5deg);
   display: flex;
   align-items: center;
@@ -425,7 +425,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   position: relative;
   z-index: 1;
   font-family: 'STKaiti', 'KaiTi', 'Kaiti SC', var(--serif);
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 500;
   line-height: 1;
   color: #23180f;

@@ -3,10 +3,10 @@ import chenci from './chenci.jpg'
 import chengde from './chengde.jpg'
 import chengyang from './chengyang.jpg'
 import dayanta from './dayanta.jpg'
-import feilaifeng from './feilaifeng.jpg'
 import foguang from './foguang.jpg'
 import hemudu from './hemudu.jpg'
 import goguryeo from './goguryeo.jpg'
+import jiaolou from './jiaolou.jpg'
 import leshan from './leshan.jpg'
 import mogao from './mogao.jpg'
 import nanchan from './nanchan.jpg'
@@ -21,23 +21,35 @@ import yinxu from './yinxu.jpg'
 import yungang from './yungang.jpg'
 import zhongshan from './zhongshan_mausoleum.jpg'
 import brushPatch from '../brush-patch.svg'
-import glyphHall from '../glyphs/hall.svg'
-import glyphPagoda from '../glyphs/pagoda.svg'
-import glyphBridge from '../glyphs/bridge.svg'
-import glyphGarden from '../glyphs/garden.svg'
-import glyphCave from '../glyphs/cave.svg'
-import glyphPalace from '../glyphs/palace.svg'
-import glyphAltar from '../glyphs/altar.svg'
-import glyphHouse from '../glyphs/house.svg'
-import glyphEarthwork from '../glyphs/earthwork.svg'
+import glyphFoguang from '../glyphs/foguang.svg'
+import glyphPotala from '../glyphs/potala.svg'
 import glyphTulou from '../glyphs/tulou.svg'
-import glyphMausoleum from '../glyphs/mausoleum.svg'
+import glyphSuzhou from '../glyphs/suzhou.svg'
+import glyphYungang from '../glyphs/yungang.svg'
+import glyphMogao from '../glyphs/mogao.svg'
+import glyphDayanta from '../glyphs/dayanta.svg'
+import glyphQufu from '../glyphs/qufu.svg'
+import glyphTiantan from '../glyphs/tiantan.svg'
+import glyphChenci from '../glyphs/chenci.svg'
+import glyphChengyang from '../glyphs/chengyang.svg'
+import glyphChengde from '../glyphs/chengde.svg'
+import glyphLeshan from '../glyphs/leshan.svg'
+import glyphJiaolou from '../glyphs/jiaolou.svg'
+import glyphNanchan from '../glyphs/nanchan.svg'
+import glyphShaolin from '../glyphs/shaolin.svg'
+import glyphSongzanlin from '../glyphs/songzanlin.svg'
+import glyphBanpo from '../glyphs/banpo.svg'
+import glyphHemudu from '../glyphs/hemudu.svg'
+import glyphGoguryeo from '../glyphs/goguryeo.svg'
+import glyphYinxu from '../glyphs/yinxu.svg'
+import glyphZhongshan from '../glyphs/zhongshan.svg'
 import provTianjinDule from './provinces/tianjin_duletemple.jpg'
 import provLiaoningShenyang from './provinces/shenyang_palace.jpg'
 import provNeimengguDazhao from './provinces/neimenggu_dazhaotemple.jpg'
 import provJilinChangbai from './provinces/jilin_changbai.jpg'
 import provHeilongjiangSophia from './provinces/heilongjiang_sophia.jpg'
 import provShanghaiYuyuan from './provinces/shanghai_yuyuan.jpg'
+import provZhejiangLingyin from './provinces/lingyin.jpg'
 import provAnhuiXidi from './provinces/anhui_xidi.jpg'
 import provJiangxiTengwang from './provinces/jiangxi_tengwang.jpg'
 import provHubeiWudang from './provinces/hubei_wudang.jpg'
@@ -100,13 +112,16 @@ export const HERITAGE_PHOTOS = {
     caption: '唐代楼阁式砖塔，古都长安的地标。',
     file: 'Giant_Wild_Goose_2.jpg'
   },
-  feilaifeng: {
-    src: feilaifeng,
-    glyph: '像',
-    title: '飞来峰造像',
-    place: '浙江---杭州',
-    caption: '江南石窟造像代表，五代至元代造像荟萃。',
-    file: 'Buddha_carvings_in_Feilai_Feng_Caves.jpg'
+  jiaolou: {
+    src: jiaolou,
+    glyph: '角',
+    title: '故宫角楼',
+    place: '北京---北京',
+    caption: '紫禁城角楼，三重檐十字脊屋顶，宫城防御与礼制建筑结合。',
+    file: 'Corner Tower of the Forbidden City, Beijing.jpg',
+    license: 'CC BY-SA 4.0',
+    artist: 'ZhengZhou',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Corner_Tower_of_the_Forbidden_City,_Beijing.jpg'
   },
   foguang: {
     src: foguang,
@@ -251,49 +266,60 @@ export const HERITAGE_PHOTOS = {
 }
 
 export const GLYPH_SHAPES = {
-  hall: glyphHall,
-  pagoda: glyphPagoda,
-  bridge: glyphBridge,
-  garden: glyphGarden,
-  cave: glyphCave,
-  palace: glyphPalace,
-  altar: glyphAltar,
-  house: glyphHouse,
-  earthwork: glyphEarthwork,
+  foguang: glyphFoguang,
+  potala: glyphPotala,
   tulou: glyphTulou,
-  mausoleum: glyphMausoleum,
+  suzhou: glyphSuzhou,
+  yungang: glyphYungang,
+  mogao: glyphMogao,
+  dayanta: glyphDayanta,
+  qufu: glyphQufu,
+  tiantan: glyphTiantan,
+  chenci: glyphChenci,
+  chengyang: glyphChengyang,
+  chengde: glyphChengde,
+  leshan: glyphLeshan,
+  jiaolou: glyphJiaolou,
+  nanchan: glyphNanchan,
+  shaolin: glyphShaolin,
+  songzanlin: glyphSongzanlin,
+  banpo: glyphBanpo,
+  hemudu: glyphHemudu,
+  goguryeo: glyphGoguryeo,
+  yinxu: glyphYinxu,
+  zhongshan: glyphZhongshan,
   brush: brushPatch
 }
 
 const GLYPH_SHAPE_BY_TITLE = {
-  '佛光寺东大殿': 'hall',
-  '布达拉宫': 'palace',
+  '佛光寺东大殿': 'foguang',
+  '布达拉宫': 'potala',
   '田螺坑土楼群': 'tulou',
-  '拙政园': 'garden',
-  '云冈石窟': 'cave',
-  '莫高窟': 'cave',
-  '大雁塔': 'pagoda',
-  '曲阜孔庙': 'hall',
-  '天坛': 'altar',
-  '陈家祠': 'hall',
-  '程阳永济桥': 'bridge',
-  '避暑山庄': 'garden',
-  '乐山大佛': 'cave',
-  '飞来峰造像': 'cave',
-  '南禅寺大殿': 'hall',
-  '少林寺': 'hall',
-  '松赞林寺': 'palace',
-  '半坡遗址房屋基址': 'house',
-  '河姆渡遗址干栏式建筑基址': 'house',
-  '高句丽王城宫殿遗址': 'palace',
-  '殷墟宫殿宗庙遗址基址': 'earthwork',
-  '中山陵祭堂': 'mausoleum'
+  '拙政园': 'suzhou',
+  '云冈石窟': 'yungang',
+  '莫高窟': 'mogao',
+  '大雁塔': 'dayanta',
+  '曲阜孔庙': 'qufu',
+  '天坛': 'tiantan',
+  '陈家祠': 'chenci',
+  '程阳永济桥': 'chengyang',
+  '避暑山庄': 'chengde',
+  '乐山大佛': 'leshan',
+  '故宫角楼': 'jiaolou',
+  '南禅寺大殿': 'nanchan',
+  '少林寺': 'shaolin',
+  '松赞林寺': 'songzanlin',
+  '半坡遗址房屋基址': 'banpo',
+  '河姆渡遗址干栏式建筑基址': 'hemudu',
+  '高句丽王城宫殿遗址': 'goguryeo',
+  '殷墟宫殿宗庙遗址基址': 'yinxu',
+  '中山陵祭堂': 'zhongshan'
 }
 
 export const glyphShapeOf = (photo) => GLYPH_SHAPE_BY_TITLE[photo?.title] || 'brush'
 export const glyphShapeSrc = (photo) => GLYPH_SHAPES[glyphShapeOf(photo)]
 
-/** 省级名录配图：与 15 个既有遗产实景图及 19 张新增图组成 34 套唯一图片，避免跨省重复。 */
+/** 省级名录配图：与 14 个既有遗产实景图及 20 张新增图组成 34 套唯一图片，避免跨省重复。 */
 const PROVINCE_ONLY_PHOTOS = {
   tianjin_duletemple: {
     src: provTianjinDule, title: '独乐寺', place: '天津---蓟州', file: 'Dule Temple 1.jpg',
@@ -325,6 +351,12 @@ const PROVINCE_ONLY_PHOTOS = {
     src: provShanghaiYuyuan, title: '豫园', place: '上海---黄浦', file: 'Shanghai - Yu Garden - 0035.jpg',
     license: 'CC BY-SA 3.0', artist: 'DerFussi',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Shanghai_-_Yu_Garden_-_0035.jpg'
+  },
+  lingyin: {
+    src: provZhejiangLingyin, title: '灵隐寺药师殿', place: '浙江---杭州',
+    file: 'Lingyin Temple, Hangzhou 20161003.jpg',
+    license: 'CC BY-SA 4.0', artist: 'Tyg728',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Lingyin_Temple,_Hangzhou_20161003.jpg'
   },
   anhui_xidi: {
     src: provAnhuiXidi, title: '西递村', place: '安徽---黟县', file: 'Xidi - 02.JPG',
@@ -396,7 +428,7 @@ const PROVINCE_ONLY_PHOTOS = {
 const PHOTO_ORDER = [
   'foguang', 'potala', 'tulou', 'suzhou', 'yungang', 'mogao',
   'dayanta', 'qufu', 'tiantan', 'chenci', 'chengyang', 'chengde',
-  'leshan', 'feilaifeng', 'nanchan', 'shaolin', 'songzanlin', 'banpo',
+  'leshan', 'jiaolou', 'nanchan', 'shaolin', 'songzanlin', 'banpo',
   'hemudu', 'goguryeo', 'yinxu', 'zhongshan'
 ]
 
@@ -440,7 +472,6 @@ export const CLUSTER_PHOTO_BY_NAME = {
   '华东-江南水乡': 'suzhou',
   '华东-史前遗址': 'hemudu',
   '华东-江南水乡-2': 'tulou',
-  '华东-史前遗址-2': 'feilaifeng',
   '华中-中原官式': 'shaolin',
   '华中-古遗址-2': 'qufu',
   '华中-古遗址': 'yinxu',
@@ -467,7 +498,7 @@ export const PROVINCE_PHOTO_KEYS = {
   黑龙江: 'heilongjiang_sophia',
   上海: 'shanghai_yuyuan',
   江苏: 'suzhou',
-  浙江: 'feilaifeng',
+  浙江: 'lingyin',
   安徽: 'anhui_xidi',
   福建: 'tulou',
   江西: 'jiangxi_tengwang',
@@ -524,7 +555,7 @@ export const pointPhoto = (point) => {
   if (type.includes('石窟') || type.includes('石刻')) {
     const province = String(point?.province || '')
     if (['甘肃', '新疆', '宁夏'].some((p) => province.startsWith(p))) return HERITAGE_PHOTOS.mogao
-    if (['浙江', '江苏', '上海'].some((p) => province.startsWith(p))) return HERITAGE_PHOTOS.feilaifeng
+    if (['浙江', '江苏', '上海'].some((p) => province.startsWith(p))) return HERITAGE_PHOTOS.yungang
     if (['四川', '重庆', '云南', '贵州'].some((p) => province.startsWith(p))) return HERITAGE_PHOTOS.leshan
     return HERITAGE_PHOTOS.yungang
   }
