@@ -262,7 +262,7 @@
                       <div class="cluster-portrait-caption">
                         <span class="cluster-portrait-kicker">CLUSTER {{ String(activeCluster.clusterId).padStart(2, '0') }}---实景画像</span>
                         <h2>{{ activeCluster.clusterName }}</h2>
-                        <p :title="clusterEraTitle(activeCluster)">{{ activeCluster.dominantType }}---{{ clusterEraText(activeCluster, 3, true) }}---{{ activeCluster.dominantFunction }}</p>
+                        <p :title="clusterEraTitle(activeCluster)">{{ activeCluster.dominantType }}---{{ clusterEraNames(activeCluster) }}---{{ activeCluster.dominantFunction }}</p>
                       </div>
                       <span class="cluster-portrait-credit">
                         {{ clusterPhoto(activeCluster).title }}---{{ clusterPhoto(activeCluster).place }}---图片来源：Wikimedia Commons
@@ -759,7 +759,12 @@ const clusterEraTitle = (cluster) => {
   const distribution = clusterEraDistribution(cluster)
   return distribution.length
     ? `起始时代构成：${distribution.map((era) => `${era.name} ${era.count} 处`).join('、')}`
-    : '起始朝代数据缺失'
+    : '起始时代数据缺失'
+}
+
+const clusterEraNames = (cluster) => {
+  const distribution = clusterEraDistribution(cluster)
+  return distribution.length ? distribution.map((era) => era.name).join('、') : '年代未知'
 }
 
 const loadClusterReport = async () => {
