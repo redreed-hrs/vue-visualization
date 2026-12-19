@@ -2,14 +2,15 @@
 
 基于 Vue 3 + Vite + ECharts / ECharts-GL 的古建筑遗产可视化前端，配套后端 `../yingzaofashi-api`。
 
-当前数据口径：八批全国重点文物保护单位源表 5058 条（补回 9 条缺时代字段记录，剔除 5 条实际始建于 1911 年后的“近代”条目），按起始年代 ≤1911 年筛出 4416 条入库（全部具备坐标）；主聚类 `k=18`，8 个营造文化大区，20 个时代桶（西周与春秋合并为“西周春秋”）。
+当前数据口径：八批全国重点文物保护单位源表 5058 条（补回 9 条缺时代字段记录，剔除 5 条实际始建于 1911 年后的“近代”条目），按起始年代 ≤1911 年筛出 4416 条入库（全部具备坐标）；另按现行省级行政区划修正源表 16 条跨省误置及戒台寺县级字段，总数不变。主聚类 `k=18`，8 个营造文化大区，20 个时代桶（西周与春秋合并为“西周春秋”）。
 
 ## 页面结构
 
 | 区域 | 内容 | 数据来源 |
 | --- | --- | --- |
 | 左上 | 文化遗产保护财政投入（折线，点击年份下钻分省预算，双列一页展示） | 本地年度预算 JSON |
-| 左中 | 各省保护单位名录（34 个省级政区全部列出，点击查看 15 行/页的完整名录） | 汇总 JSON + `/api/heritage/detail/by-province` |
+| 左中 | 各省保护单位名录（34 个省级政区全部列出，点击查看 15 行/页的完整名录；每省配图唯一、与省域相关，弹窗采用半透明留白背景） | 汇总 JSON + `/api/heritage/detail/by-province` |
+| 顶栏 / 名录面板 | 全国查询（按名称/时代/地址/省份检索全国 4416 条明细） | `/api/heritage/detail/all` |
 | 中部 | 中国古建筑保护单位 3D 分布图（顶部朝代轴、朝代/聚类切换、审图号左下角） | `/api/heritage/by-period`、`/api/heritage/enhanced-clusters`、`/api/heritage/clusters` |
 | 中下 | 各朝代保护单位分布（20 个时代柱状图） | 本地朝代 JSON |
 | 右上 | 营造 AI 助手（可点击的提问卡片 + 结构化回答） | `POST /api/ai/chat` |
@@ -22,7 +23,7 @@
 视觉规范见 `src/style.css` 顶部的设计令牌：宣纸 `#efe5cf`、卡片 `#fbf6e9`、墨 `#2b2118`、
 朱砂 `#a2432b`、描金 `#b0894a`、墨绿 `#25362f`、2px 圆角；标题用宋体、数据用无衬线，数字启用 `tabular-nums`。
 顶栏远山与卡片云纹分别取自 `src/assets/mountains.svg`、`src/assets/cloud.svg`。
-实景照片位于 `src/assets/photos/`，来源与文件名见 `src/assets/photos/index.js`（Wikimedia Commons 开放许可，仅作教学展示）；`src/assets/art-paper.png` 与 `src/assets/brush-patch.svg` 负责纸纹和笔触题签。
+实景照片位于 `src/assets/photos/`，省级配图位于 `src/assets/photos/provinces/`，来源与文件名见 `src/assets/photos/index.js` 与根目录 `docs/province-photo-credits.md`（Wikimedia Commons 开放许可，仅作教学展示）；`src/assets/art-paper.png` 与 `src/assets/brush-patch.svg` 负责纸纹和笔触题签。
 
 
 ## 关键目录
@@ -40,7 +41,7 @@ src/
 │  ├─ HeritageGallery.vue    国保实景长廊：国风图录 + 灯箱
 │  ├─ ClusterAtlas.vue       加权 K-Means++ 算法图谱（极坐标/玫瑰/气泡/演化热力）
 │  └─ js/                    中国地图 GeoJSON 与图表汇总数据
-└─ assets/photos/            21 幅实景照片与簇/省份映射（聚类每簇独立）
+└─ assets/photos/            22 幅遗产实景 + provinces/ 18 幅省级配图；聚类每簇独立
 └─ App.vue                   仪表盘布局与卡片交互
 ```
 

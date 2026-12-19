@@ -18,6 +18,7 @@
         <button class="topbar-link" type="button" @click="openAtlas">算法图谱</button>
         <button class="topbar-link" type="button" @click="galleryVisible = true">实景长廊</button>
         <button class="topbar-link" type="button" @click="cloudVisible = true">时空名录</button>
+        <button class="topbar-link" type="button" @click="openNationalQuery" title="检索全国重点文物保护单位">全国查询</button>
 
         <div class="topbar-meta">
           <span class="live-dot"></span>
@@ -135,7 +136,10 @@
         <section class="panel panel-rank">
           <header class="panel-head">
             <div class="panel-title">各省保护单位名录</div>
-            <button class="icon-btn" title="放大查看排名" @click="openExpand('rankBar')">⤢</button>
+            <div class="panel-tools">
+              <button class="text-btn" type="button" @click="openNationalQuery">全国查询</button>
+              <button class="icon-btn" title="放大查看排名" @click="openExpand('rankBar')">⤢</button>
+            </div>
           </header>
           <div class="panel-body rank-body">
             <div class="rank-marquee">
@@ -169,7 +173,7 @@
         <!-- 朝代分布 -->
         <section class="panel panel-dynasty">
           <header class="panel-head">
-            <div class="panel-title">各朝代保护单位分布</div>
+            <div class="panel-title">各朝代保护单位分布<span class="panel-sub">按起始时代</span></div>
             <button class="icon-btn" title="放大查看" @click="openExpand('dynastyTimeline')">⤢</button>
           </header>
           <div class="panel-body">
@@ -411,17 +415,30 @@
     <!-- ============ 省份名录 ============ -->
     <Teleport to="body">
       <div v-if="provinceModalVisible" class="modal-mask" @click.self="provinceModalVisible = false">
-        <div class="modal modal-xl">
+        <div
+          class="modal modal-xl province-modal"
+          :class="{ 'national-query': queryMode === 'national' }"
+          :style="queryMode === 'province' ? { '--province-photo': `url(${provincePhoto(currentProvince).src})` } : null"
+        >
           <header class="modal-head">
             <div class="modal-title">
-              <span class="province-photo-chip" :title="`${provincePhoto(currentProvince).title}---实景参考`">
+              <span
+                v-if="queryMode === 'province'"
+                class="province-photo-chip"
+                :title="`${provincePhoto(currentProvince).title}---${provincePhoto(currentProvince).place || '实景参考'}---图片来源：Wikimedia Commons`"
+              >
                 <img :src="provincePhoto(currentProvince).src" :alt="`${provincePhoto(currentProvince).title} 实景参考`" />
               </span>
-              {{ currentProvince }}<span class="modal-sub">保护单位名录---共 {{ filteredProvinceList.length }} 处</span>
+              <span v-else class="province-photo-chip national-chip" aria-hidden="true">全</span>
+              {{ queryMode === 'province' ? currentProvince : '全国' }}<span class="modal-sub">保护单位名录{{ queryMode === 'national' ? '---全国查询' : '' }}---共 {{ filteredProvinceList.length }} 处</span>
             </div>
             <div class="modal-tools">
               <label class="search">
-                <input v-model="searchKeyword" type="search" placeholder="搜索名称 / 时代 / 地址" />
+                <input
+                  v-model="searchKeyword"
+                  type="search"
+                  :placeholder="queryMode === 'national' ? '搜索全国：名称 / 时代 / 地址 / 省份' : '搜索名称 / 时代 / 地址'"
+                />
                 <button v-if="searchKeyword" class="search-clear" title="清空" @click="searchKeyword = ''">✕</button>
               </label>
               <button class="icon-btn" title="关闭" @click="provinceModalVisible = false">✕</button>
@@ -429,11 +446,11 @@
           </header>
           <div class="modal-body">
             <div v-if="provinceLoading" class="loading">
-              <span class="loading-dot"></span>正在读取 {{ currentProvince }} 名录…
+              <span class="loading-dot"></span>{{ queryMode === 'national' ? '正在读取全国保护单位名录…' : `正在读取 ${currentProvince} 名录…` }}
             </div>
             <template v-else>
               <table class="data-table">
-                <colgroup>
+                <colgroup v-if="queryMode === 'province'">
                   <col style="width: 54px" />
                   <col style="width: 20%" />
                   <col style="width: 9%" />
@@ -443,15 +460,27 @@
                   <col style="width: 12%" />
                   <col style="width: 12%" />
                 </colgroup>
+                <colgroup v-else>
+                  <col style="width: 46px" />
+                  <col style="width: 19%" />
+                  <col style="width: 9%" />
+                  <col style="width: 8%" />
+                  <col style="width: 19%" />
+                  <col style="width: 14%" />
+                  <col style="width: 7%" />
+                  <col style="width: 12%" />
+                  <col style="width: 12%" />
+                </colgroup>
                 <thead>
                   <tr>
-                    <th>序号</th><th>单位名称</th><th>时代</th><th>地址</th><th>类型</th><th>批次</th><th>市级政区</th><th>县级政区</th>
+                    <th>序号</th><th>单位名称</th><th v-if="queryMode === 'national'">省级政区</th><th>时代</th><th>地址</th><th>类型</th><th>批次</th><th>市级政区</th><th>县级政区</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-for="(item, idx) in paginatedProvinceList" :key="idx">
                     <td class="num">{{ (provinceCurrentPage * provincePageSize) + idx + 1 }}</td>
                     <td class="strong" :title="item.name">{{ item.name || '—' }}</td>
+                    <td v-if="queryMode === 'national'">{{ item.province || '—' }}</td>
                     <td>{{ item.period || '—' }}</td>
                     <td :title="item.address">{{ item.address || '—' }}</td>
                     <td>{{ item.type || '—' }}</td>
@@ -460,7 +489,7 @@
                     <td>{{ item.county || '—' }}</td>
                   </tr>
                   <tr v-if="filteredProvinceList.length === 0">
-                    <td colspan="8" class="empty">{{ searchKeyword ? '没有匹配的保护单位' : '该省份暂无数据' }}</td>
+                    <td :colspan="queryMode === 'national' ? 9 : 8" class="empty">{{ searchKeyword ? '没有匹配的保护单位' : (queryMode === 'national' ? '全国暂无数据' : '该省份暂无数据') }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -472,7 +501,9 @@
                   前往<input v-model.number="jumpPageInput" type="number" min="1" :max="provinceTotalPages" @keyup.enter="jumpToPage" />页
                 </label>
                 <button class="pager-btn ghost" @click="jumpToPage">跳转</button>
-                <span class="pager-note">数据来源：全球变化科学研究数据出版系统---按时代先后排序</span>
+                <span class="pager-note">
+                  数据来源：全球变化科学研究数据出版系统---按起始时代先后排序<span v-if="queryMode === 'province'">---背景配图：{{ provincePhoto(currentProvince).title }}</span>
+                </span>
               </footer>
             </template>
           </div>
@@ -501,7 +532,7 @@ import officialHeritageCounts from './components/js/officialHeritageCounts.json'
 import dynastyCountMap from './components/js/dynastyData.json'
 import yearlyBudgetData from './components/js/yearlyBudgetData.json'
 import allBudgetProvinces from './components/js/allBudgetProvinces.json'
-import { fetchClusteringReport, fetchProvinceDetail } from './api'
+import { fetchClusteringReport, fetchProvinceDetail, fetchAllHeritageDetails } from './api'
 import { clusterPhoto, provincePhoto } from './assets/photos'
 import brushPatch from './assets/brush-patch.svg'
 
@@ -930,6 +961,7 @@ const handleYearClick = (year) => {
 
 /* ---------------- 省份名录 ---------------- */
 const provinceModalVisible = ref(false)
+const queryMode = ref('province')
 const currentProvince = ref('')
 const provinceList = ref([])
 const provinceLoading = ref(false)
@@ -977,8 +1009,17 @@ const getPeriodWeight = (periodStr) => {
   return 999
 }
 
+const sortProvinceRows = (rows) => [...(rows || [])].sort((a, b) => {
+  const ai = Number.isInteger(a.eraIndex) ? a.eraIndex : getPeriodWeight(a.period)
+  const bi = Number.isInteger(b.eraIndex) ? b.eraIndex : getPeriodWeight(b.period)
+  return ai - bi
+})
+
+let nationalDetailsCache = null
+
 const openProvince = async (shortName) => {
   const fullName = provinceFullNameMap[shortName] || shortName
+  queryMode.value = 'province'
   provinceModalVisible.value = true
   currentProvince.value = fullName
   provinceList.value = []
@@ -988,11 +1029,29 @@ const openProvince = async (shortName) => {
   jumpPageInput.value = ''
   try {
     const rows = await fetchProvinceDetail(fullName)
-    provinceList.value = [...(rows || [])].sort(
-      (a, b) => getPeriodWeight(a.period) - getPeriodWeight(b.period)
-    )
+    provinceList.value = sortProvinceRows(rows)
   } catch (error) {
     console.error('读取省份名录失败', error)
+    provinceList.value = []
+  } finally {
+    provinceLoading.value = false
+  }
+}
+
+const openNationalQuery = async () => {
+  queryMode.value = 'national'
+  provinceModalVisible.value = true
+  currentProvince.value = '全国'
+  provinceList.value = []
+  provinceCurrentPage.value = 0
+  provinceLoading.value = true
+  searchKeyword.value = ''
+  jumpPageInput.value = ''
+  try {
+    if (!nationalDetailsCache) nationalDetailsCache = await fetchAllHeritageDetails()
+    provinceList.value = sortProvinceRows(nationalDetailsCache)
+  } catch (error) {
+    console.error('读取全国保护单位名录失败', error)
     provinceList.value = []
   } finally {
     provinceLoading.value = false
@@ -1734,8 +1793,8 @@ onUnmounted(() => {
 .province-photo-chip {
   align-self: center;
   flex-shrink: 0;
-  width: 46px;
-  height: 32px;
+  width: 58px;
+  height: 40px;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 1px;
@@ -1747,7 +1806,65 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: sepia(0.28) saturate(0.62) contrast(1.05) brightness(0.86);
+  filter: saturate(0.85) contrast(1.02) brightness(0.98);
+}
+
+.province-photo-chip.national-chip {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #a2432b, #7e3322);
+  border-color: #d9b877;
+  color: #f2e7ce;
+  font-family: var(--serif);
+  font-size: 20px;
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 214, 0.4);
+}
+
+.province-modal {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255, 252, 245, 0.70) 0%, rgba(255, 252, 245, 0.82) 42%, rgba(250, 244, 233, 0.90) 100%),
+    var(--province-photo, none) center / cover no-repeat;
+}
+
+.province-modal.national-query {
+  background: var(--card);
+}
+
+.province-modal .modal-body {
+  position: relative;
+  z-index: 1;
+}
+
+.province-modal .data-table {
+  background: rgba(255, 253, 247, 0.64);
+}
+
+.province-modal .data-table th {
+  background: rgba(255, 253, 247, 0.64);
+}
+
+.province-modal .data-table tbody tr:nth-child(even) {
+  background: rgba(244, 232, 208, 0.50);
+}
+
+.province-modal .data-table tbody tr:nth-child(odd) {
+  background: rgba(255, 252, 246, 0.40);
+}
+
+.province-modal .pager {
+  padding: 10px 12px;
+  border-top: 1px solid rgba(224, 207, 174, 0.8);
+  background: rgba(255, 252, 246, 0.68);
+}
+
+.province-modal .data-table td {
+  color: var(--ink);
+}
+
+.province-modal .modal-title {
+  position: relative;
+  z-index: 1;
 }
 
 .modal-sub {

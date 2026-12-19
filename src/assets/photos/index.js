@@ -19,6 +19,25 @@ import tiantan from './tiantan.jpg'
 import tulou from './tulou.jpg'
 import yinxu from './yinxu.jpg'
 import yungang from './yungang.jpg'
+import zhongshan from './zhongshan_mausoleum.jpg'
+import provTianjinDule from './provinces/tianjin_duletemple.jpg'
+import provNeimengguDazhao from './provinces/neimenggu_dazhaotemple.jpg'
+import provJilinChangbai from './provinces/jilin_changbai.jpg'
+import provHeilongjiangSophia from './provinces/heilongjiang_sophia.jpg'
+import provShanghaiYuyuan from './provinces/shanghai_yuyuan.jpg'
+import provAnhuiXidi from './provinces/anhui_xidi.jpg'
+import provJiangxiTengwang from './provinces/jiangxi_tengwang.jpg'
+import provHubeiWudang from './provinces/hubei_wudang.jpg'
+import provHunanYueyang from './provinces/hunan_yueyang.jpg'
+import provHainanWugongci from './provinces/hainan_wugongci.jpg'
+import provChongqingDazu from './provinces/chongqing_dazu.jpg'
+import provGuizhouHailongtun from './provinces/guizhou_hailongtun.jpg'
+import provQinghaiKumbum from './provinces/qinghai_kumbum.jpg'
+import provNingxiaXixia from './provinces/ningxia_xixia.jpg'
+import provXinjiangJiaohe from './provinces/xinjiang_jiaohe.jpg'
+import provHongkongHarbour from './provinces/hongkong_harbour.jpg'
+import provMacauStPaul from './provinces/macau_stpaul.jpg'
+import provTaiwanMuseum from './provinces/taiwan_museum.jpg'
 
 /**
  * 实景照片均取自 Wikimedia Commons，仅作教学展示。
@@ -192,6 +211,111 @@ export const HERITAGE_PHOTOS = {
     place: '河南---安阳',
     caption: '商代晚期都城遗址，甲骨文与青铜文明的重要见证。',
     file: 'Yinxu_Royal_Tombs_(53565240593).jpg'
+  },
+  zhongshan: {
+    src: zhongshan,
+    glyph: '陵',
+    title: '中山陵祭堂',
+    place: '江苏---南京',
+    caption: '孙中山先生陵寝，近代中西合璧的纪念建筑群。',
+    file: 'Sun Zhongshan (Dr. Sun Yat-sen) Mausoleum (10151176213).jpg',
+    license: 'CC0',
+    artist: 'Gary Todd',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sun_Zhongshan_(Dr._Sun_Yat-sen)_Mausoleum_(10151176213).jpg'
+  }
+}
+
+/** 省级名录配图：与 16 个既有遗产实景图组成 34 套唯一图片，避免跨省重复。 */
+const PROVINCE_ONLY_PHOTOS = {
+  tianjin_duletemple: {
+    src: provTianjinDule, title: '独乐寺', place: '天津---蓟州', file: 'Dule Temple 1.jpg',
+    license: 'CC BY-SA 4.0', artist: 'EditQ',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Dule_Temple_1.jpg'
+  },
+  neimenggu_dazhaotemple: {
+    src: provNeimengguDazhao, title: '大召寺', place: '内蒙古---呼和浩特', file: 'Dazhao Temple 20230730.jpg',
+    license: 'CC BY 4.0', artist: 'Huangdan2060',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Dazhao_Temple_20230730.jpg'
+  },
+  jilin_changbai: {
+    src: provJilinChangbai, title: '长白山天池', place: '吉林---长白山', file: 'Tianchi Changbai.JPG',
+    license: 'CC BY-SA 3.0', artist: 'Wang65',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Tianchi_Changbai.JPG'
+  },
+  heilongjiang_sophia: {
+    src: provHeilongjiangSophia, title: '圣索菲亚教堂', place: '黑龙江---哈尔滨', file: 'Saint Sophia Cathedral, Harbin 06.01.2026.jpg',
+    license: 'CC BY-SA 4.0', artist: 'SmallSonMarex',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Saint_Sophia_Cathedral,_Harbin_06.01.2026.jpg'
+  },
+  shanghai_yuyuan: {
+    src: provShanghaiYuyuan, title: '豫园', place: '上海---黄浦', file: 'Shanghai - Yu Garden - 0035.jpg',
+    license: 'CC BY-SA 3.0', artist: 'DerFussi',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Shanghai_-_Yu_Garden_-_0035.jpg'
+  },
+  anhui_xidi: {
+    src: provAnhuiXidi, title: '西递村', place: '安徽---黟县', file: 'Xidi - 02.JPG',
+    license: 'Public domain', artist: 'Anna Frodesiak',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Xidi_-_02.JPG'
+  },
+  jiangxi_tengwang: {
+    src: provJiangxiTengwang, title: '滕王阁', place: '江西---南昌', file: 'Pavilion of Prince Teng, Nanchang, China1.jpg',
+    license: 'CC BY 2.5', artist: 'Sherbet',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Pavilion_of_Prince_Teng,_Nanchang,_China1.jpg'
+  },
+  hubei_wudang: {
+    src: provHubeiWudang, title: '武当山', place: '湖北---十堰', file: 'Wudangshan 2003 10.jpg',
+    license: 'Public domain', artist: '—',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Wudangshan_2003_10.jpg'
+  },
+  hunan_yueyang: {
+    src: provHunanYueyang, title: '岳阳楼', place: '湖南---岳阳', file: 'Frontal view of Yueyang Tower, Hunan, China1.jpg',
+    license: 'CC0', artist: 'Huangdan2060',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Frontal_view_of_Yueyang_Tower,_Hunan,_China1.jpg'
+  },
+  hainan_wugongci: {
+    src: provHainanWugongci, title: '五公祠', place: '海南---海口', file: 'Five officials haikou 2010 01.jpg',
+    license: 'CC BY-SA 3.0', artist: 'Rolfmueller',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Five_officials_haikou_2010_01.jpg'
+  },
+  chongqing_dazu: {
+    src: provChongqingDazu, title: '大足石刻', place: '重庆---大足', file: 'Dazu Rock Carvings (China) (33238216845).jpg',
+    license: 'CC BY-SA 2.0', artist: 'Dr. Hans-Günter Wagner',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Dazu_Rock_Carvings_(China)_(33238216845).jpg'
+  },
+  guizhou_hailongtun: {
+    src: provGuizhouHailongtun, title: '海龙屯', place: '贵州---遵义', file: 'Hailongtun Tusi Fortress (54393914287).jpg',
+    license: 'CC BY 2.0', artist: 'xiquinhosilva',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Hailongtun_Tusi_Fortress_(54393914287).jpg'
+  },
+  qinghai_kumbum: {
+    src: provQinghaiKumbum, title: '塔尔寺', place: '青海---西宁', file: 'A Temple in Kumbum Monastery.jpg',
+    license: 'CC BY-SA 4.0', artist: 'Charlie fong',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:A_Temple_in_Kumbum_Monastery.jpg'
+  },
+  ningxia_xixia: {
+    src: provNingxiaXixia, title: '西夏王陵', place: '宁夏---银川', file: 'Western Xia mausoleums 29.jpg',
+    license: 'CC BY-SA 4.0', artist: 'Thebrainchamber1',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Western_Xia_mausoleums_29.jpg'
+  },
+  xinjiang_jiaohe: {
+    src: provXinjiangJiaohe, title: '交河故城', place: '新疆---吐鲁番', file: 'Jiaohe ruins.jpg',
+    license: 'CC BY-SA 4.0', artist: 'Sharonkuei',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Jiaohe_ruins.jpg'
+  },
+  hongkong_harbour: {
+    src: provHongkongHarbour, title: '维多利亚港', place: '香港', file: 'Hong Kong Night Skyline.jpg',
+    license: 'CC BY-SA 3.0', artist: 'Base64, retouched by CarolSpears',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Hong_Kong_Night_Skyline.jpg'
+  },
+  macau_stpaul: {
+    src: provMacauStPaul, title: '大三巴牌坊', place: '澳门', file: "Ruins of St. Paul's - Macau (2017).jpg",
+    license: 'CC BY-SA 4.0', artist: 'Thom Devereux',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Ruins_of_St._Paul%27s_-_Macau_(2017).jpg'
+  },
+  taiwan_museum: {
+    src: provTaiwanMuseum, title: '台北故宫博物院', place: '台湾---台北', file: 'Taipei Taiwan National-Palace-Museum-01.jpg',
+    license: 'CC BY-SA 3.0', artist: 'CEphoto, Uwe Aranas',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_National-Palace-Museum-01.jpg'
   }
 }
 
@@ -199,7 +323,7 @@ const PHOTO_ORDER = [
   'foguang', 'potala', 'tulou', 'suzhou', 'yungang', 'mogao',
   'dayanta', 'qufu', 'tiantan', 'chenci', 'chengyang', 'chengde',
   'leshan', 'feilaifeng', 'nanchan', 'shaolin', 'songzanlin', 'banpo',
-  'hemudu', 'hongshan', 'yinxu'
+  'hemudu', 'hongshan', 'yinxu', 'zhongshan'
 ]
 
 export const PHOTO_LIST = [
@@ -216,10 +340,10 @@ export const PHOTO_LIST = [
 /** 聚类 ID → 代表性实景照片（兜底；优先按聚类名称匹配，避免重算后 ID 漂移） */
 export const CLUSTER_PHOTO_KEYS = {
   0: 'chenci',
-  1: 'suzhou',
+  1: 'zhongshan',
   2: 'hemudu',
   3: 'tulou',
-  4: 'feilaifeng',
+  4: 'suzhou',
   5: 'shaolin',
   6: 'qufu',
   7: 'yinxu',
@@ -228,8 +352,8 @@ export const CLUSTER_PHOTO_KEYS = {
   10: 'banpo',
   11: 'foguang',
   12: 'chengde',
-  13: 'mogao',
-  14: 'dayanta',
+  13: 'dayanta',
+  14: 'mogao',
   15: 'songzanlin',
   16: 'leshan',
   17: 'hongshan'
@@ -238,6 +362,7 @@ export const CLUSTER_PHOTO_KEYS = {
 /** 聚类名称 → 代表性实景照片（当前 k=18 的稳定映射）。 */
 export const CLUSTER_PHOTO_BY_NAME = {
   '华南-岭南建筑': 'chenci',
+  '华东-近现代史迹': 'zhongshan',
   '华东-江南水乡': 'suzhou',
   '华东-史前遗址': 'hemudu',
   '华东-江南水乡-2': 'tulou',
@@ -259,45 +384,64 @@ export const CLUSTER_PHOTO_BY_NAME = {
 
 export const PROVINCE_PHOTO_KEYS = {
   北京: 'tiantan',
-  天津: 'tiantan',
+  天津: 'tianjin_duletemple',
   河北: 'chengde',
   山西: 'foguang',
-  内蒙古: 'yungang',
-  辽宁: 'chengde',
-  吉林: 'chengde',
-  黑龙江: 'chengde',
-  上海: 'suzhou',
+  内蒙古: 'neimenggu_dazhaotemple',
+  辽宁: 'hongshan',
+  吉林: 'jilin_changbai',
+  黑龙江: 'heilongjiang_sophia',
+  上海: 'shanghai_yuyuan',
   江苏: 'suzhou',
   浙江: 'feilaifeng',
-  安徽: 'suzhou',
+  安徽: 'anhui_xidi',
   福建: 'tulou',
-  江西: 'suzhou',
+  江西: 'jiangxi_tengwang',
   山东: 'qufu',
   河南: 'shaolin',
-  湖北: 'qufu',
-  湖南: 'qufu',
+  湖北: 'hubei_wudang',
+  湖南: 'hunan_yueyang',
   广东: 'chenci',
   广西: 'chengyang',
-  海南: 'chenci',
-  重庆: 'leshan',
+  海南: 'hainan_wugongci',
+  重庆: 'chongqing_dazu',
   四川: 'leshan',
-  贵州: 'chengyang',
+  贵州: 'guizhou_hailongtun',
   云南: 'songzanlin',
   西藏: 'potala',
   陕西: 'dayanta',
   甘肃: 'mogao',
-  青海: 'potala',
-  宁夏: 'dayanta',
-  新疆: 'mogao'
+  青海: 'qinghai_kumbum',
+  宁夏: 'ningxia_xixia',
+  新疆: 'xinjiang_jiaohe',
+  香港: 'hongkong_harbour',
+  澳门: 'macau_stpaul',
+  台湾: 'taiwan_museum'
 }
 
-const findPhoto = (key) => HERITAGE_PHOTOS[key] || HERITAGE_PHOTOS.foguang
+const PROVINCE_PHOTOS = { ...HERITAGE_PHOTOS, ...PROVINCE_ONLY_PHOTOS }
+
+/** 兼容“西藏自治区/香港特别行政区”等全称，统一还原为省级简称。 */
+const normalizeProvince = (province) => {
+  let name = String(province || '').trim()
+  const suffixes = ['维吾尔自治区', '壮族自治区', '回族自治区', '特别行政区', '自治区', '省', '市']
+  for (const suffix of suffixes) {
+    if (name.endsWith(suffix)) {
+      name = name.slice(0, -suffix.length)
+      break
+    }
+  }
+  return name
+}
 
 export const clusterPhoto = (cluster) =>
   HERITAGE_PHOTOS[CLUSTER_PHOTO_BY_NAME[cluster?.clusterName] || CLUSTER_PHOTO_KEYS[cluster?.clusterId]] ||
   HERITAGE_PHOTOS.foguang
 
-export const provincePhoto = (province) => findPhoto(PROVINCE_PHOTO_KEYS[String(province || '').replace(/[省市]$/, '')])
+export const provincePhoto = (province) => {
+  const key = PROVINCE_PHOTO_KEYS[normalizeProvince(province)]
+  return PROVINCE_PHOTOS[key] || HERITAGE_PHOTOS.foguang
+}
 
 export const pointPhoto = (point) => {
   const period = point?.period || ''

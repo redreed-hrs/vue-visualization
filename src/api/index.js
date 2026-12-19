@@ -34,6 +34,10 @@ export const fetchEvolution = (k = 4) =>
 export const fetchProvinceDetail = (province) =>
   http.get('/heritage/detail/by-province', { params: { province }, timeout: 20000 }).then((res) => res.data)
 
+/** 全国遗产清单（全国查询弹窗） */
+export const fetchAllHeritageDetails = () =>
+  http.get('/heritage/detail/all', { timeout: 60000 }).then((res) => res.data)
+
 /** AI 助手（DeepSeek）结构化问答 */
 export const askAi = (message, history = []) =>
   http.post('/ai/chat', { message, history }, { timeout: 90000 }).then((res) => res.data)
