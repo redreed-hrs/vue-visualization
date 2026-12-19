@@ -2329,7 +2329,15 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  transform: rotate(-2.5deg);
+  transform: none;
+  animation: clusterSealTiltSettle .68s cubic-bezier(.2, .75, .2, 1) both;
+}
+
+@keyframes clusterSealTiltSettle {
+  0% { transform: rotate(0deg) scale(1); }
+  32% { transform: rotate(-6deg) scale(1.05); }
+  68% { transform: rotate(2deg) scale(1.02); }
+  100% { transform: rotate(0deg) scale(1); }
 }
 
 .cluster-portrait-patch img {

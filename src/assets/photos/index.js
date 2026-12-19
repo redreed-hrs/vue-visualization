@@ -71,7 +71,7 @@ import provTaiwanMuseum from './provinces/taiwan_museum.jpg'
 export const HERITAGE_PHOTOS = {
   banpo: {
     src: banpo,
-    glyph: '舍',
+    glyph: '屋',
     title: '半坡遗址房屋基址',
     place: '陕西---西安',
     caption: '新石器时代半坡聚落的房屋基址，半地穴式营造方式的实物见证。',

@@ -404,14 +404,21 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   z-index: 1;
   width: 86px;
   height: 86px;
-  transform: translate(-50%, -50%) rotate(-2.5deg);
+  transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
   justify-content: center;
   transition: transform 0.35s;
 }
 
-.hg-card:hover .hg-patch { transform: translate(-50%, -50%) rotate(0deg) scale(1.05); }
+.hg-card:hover .hg-patch { animation: hgSealTiltSettle .62s cubic-bezier(.2, .75, .2, 1) both; }
+
+@keyframes hgSealTiltSettle {
+  0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+  32% { transform: translate(-50%, -50%) rotate(-5deg) scale(1.05); }
+  68% { transform: translate(-50%, -50%) rotate(2deg) scale(1.03); }
+  100% { transform: translate(-50%, -50%) rotate(0deg) scale(1.04); }
+}
 
 .hg-patch img {
   position: absolute;
