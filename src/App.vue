@@ -9,7 +9,7 @@
           <span class="brand-mark" aria-hidden="true"><i>木</i><i>览</i><i>青</i><i>数</i></span>
           <span class="brand-text">
             <b>木览青数</b>
-            <i>WOODEN GAZE · AZURE DATE</i>
+            <i>WOODEN GAZE---AZURE DATE</i>
           </span>
         </button>
 
@@ -83,6 +83,7 @@
                 :class="{ paused: clusterTickerPaused }"
                 @mouseenter="clusterTickerPaused = true"
                 @mouseleave="clusterTickerPaused = false"
+                @wheel.prevent="onTickerWheel"
               >
                 <div class="cluster-ticker-head">
                   <span class="ticker-live"><i></i>自动巡览</span>
@@ -105,14 +106,14 @@
                           </span>
                           <span class="cf-main">
                             <b>{{ cluster.clusterName }}</b>
-                            <i>{{ cluster.dominantType }} · {{ cluster.dominantEra }} · 覆盖半径 {{ Math.round(cluster.radiusKm) }} km</i>
+                            <i>{{ cluster.dominantType }}---{{ cluster.dominantEra }}---覆盖半径 {{ Math.round(cluster.radiusKm) }} km</i>
                           </span>
                           <span class="cf-size">{{ cluster.size }}</span>
                         </div>
                         <div class="cluster-flip-face back">
                           <span class="cf-back-name">{{ cluster.clusterName }}</span>
                           <span class="cf-back-meta">
-                            {{ cluster.dominantType }} · {{ cluster.dominantEra }} · {{ cluster.dominantFunction }}
+                            {{ cluster.dominantType }}---{{ cluster.dominantEra }}---{{ cluster.dominantFunction }}
                           </span>
                           <span class="cf-back-sample">
                             代表：{{ (cluster.samples || []).slice(0, 2).join('、') || '—' }}
@@ -192,7 +193,7 @@
           <div class="modal-body">
             <div v-if="expandType === 'finance'" class="expand-fill">
               <LineChart :chart-data="financeData" :expanded="true" @year-click="handleYearClick" />
-              <p class="source">点击折线上的年份节点可查看当年分省预算 · 数据来源：财政部 / 国家文物局 2020—2025</p>
+              <p class="source">点击折线上的年份节点可查看当年分省预算---数据来源：财政部 / 国家文物局 2020—2025</p>
             </div>
 
             <div v-else-if="expandType === 'map'" class="expand-fill">
@@ -234,16 +235,15 @@
                     </span>
                     <span class="cluster-chip-text">
                       <b>{{ cluster.clusterName }}</b>
-                      <i>{{ cluster.size }} 处 · {{ cluster.dominantType }}</i>
+                      <i>{{ cluster.size }} 处---{{ cluster.dominantType }}</i>
                     </span>
                   </button>
                 </div>
 
-                <section v-if="activeCluster" class="cluster-portrait">
+                <section v-if="activeCluster" class="cluster-portrait" @wheel.prevent="onPortraitWheel">
                   <div
                     class="cluster-portrait-photo"
                     :style="{ '--hero-tone': clusterColor(activeClusterIndex) }"
-                    @wheel.prevent="onPortraitWheel"
                   >
                     <div
                       :key="scrollRevealKey"
@@ -262,12 +262,12 @@
                       </span>
                       <div class="cluster-portrait-shade"></div>
                       <div class="cluster-portrait-caption">
-                        <span class="cluster-portrait-kicker">CLUSTER {{ String(activeCluster.clusterId).padStart(2, '0') }} · 实景画像</span>
+                        <span class="cluster-portrait-kicker">CLUSTER {{ String(activeCluster.clusterId).padStart(2, '0') }}---实景画像</span>
                         <h2>{{ activeCluster.clusterName }}</h2>
-                        <p>{{ activeCluster.dominantType }} · {{ activeCluster.dominantEra }} · {{ activeCluster.dominantFunction }}</p>
+                        <p>{{ activeCluster.dominantType }}---{{ activeCluster.dominantEra }}---{{ activeCluster.dominantFunction }}</p>
                       </div>
                       <span class="cluster-portrait-credit">
-                        {{ clusterPhoto(activeCluster).title }} · {{ clusterPhoto(activeCluster).place }} · 图片来源：Wikimedia Commons
+                        {{ clusterPhoto(activeCluster).title }}---{{ clusterPhoto(activeCluster).place }}---图片来源：Wikimedia Commons
                       </span>
                     </div>
                     <button class="cluster-scroll-btn prev" type="button" title="上一簇" @click.stop="prevCluster">‹</button>
@@ -325,7 +325,7 @@
                   </div>
                 </section>
               </div>
-              <p class="source">算法：分层空间约束 · 加权 K-Means++（β = 3，12 维时空特征，8 个营造文化大区） · 实景图为地域与形制的对照参考</p>
+              <p class="source">算法：分层空间约束---加权 K-Means++（β = 3，12 维时空特征，8 个营造文化大区）---实景图为地域与形制的对照参考</p>
             </div>
 
             <div v-else-if="expandType === 'dynastyTimeline'" class="expand-fill dynasty-expand">
@@ -377,7 +377,7 @@
                       <p>{{ feature.v }}</p>
                     </div>
                   </div>
-                  <p class="detail-rep">代表遗存 · {{ selectedEra.rep }}</p>
+                  <p class="detail-rep">代表遗存---{{ selectedEra.rep }}</p>
                 </div>
               </div>            </div>
           </div>
@@ -390,7 +390,7 @@
       <div v-if="budgetModalVisible" class="modal-mask" @click.self="budgetModalVisible = false">
         <div class="modal modal-md">
           <header class="modal-head">
-            <div class="modal-title">{{ budgetYear }} 年国家文物保护资金<span class="modal-sub">分省预算 · 万元</span></div>
+            <div class="modal-title">{{ budgetYear }} 年国家文物保护资金<span class="modal-sub">分省预算---万元</span></div>
             <button class="icon-btn" title="关闭" @click="budgetModalVisible = false">✕</button>
           </header>
           <div class="modal-body">
@@ -417,10 +417,10 @@
         <div class="modal modal-xl">
           <header class="modal-head">
             <div class="modal-title">
-              <span class="province-photo-chip" :title="`${provincePhoto(currentProvince).title} · 实景参考`">
+              <span class="province-photo-chip" :title="`${provincePhoto(currentProvince).title}---实景参考`">
                 <img :src="provincePhoto(currentProvince).src" :alt="`${provincePhoto(currentProvince).title} 实景参考`" />
               </span>
-              {{ currentProvince }}<span class="modal-sub">保护单位名录 · 共 {{ filteredProvinceList.length }} 处</span>
+              {{ currentProvince }}<span class="modal-sub">保护单位名录---共 {{ filteredProvinceList.length }} 处</span>
             </div>
             <div class="modal-tools">
               <label class="search">
@@ -475,7 +475,7 @@
                   前往<input v-model.number="jumpPageInput" type="number" min="1" :max="provinceTotalPages" @keyup.enter="jumpToPage" />页
                 </label>
                 <button class="pager-btn ghost" @click="jumpToPage">跳转</button>
-                <span class="pager-note">数据来源：全球变化科学研究数据出版系统 · 按时代先后排序</span>
+                <span class="pager-note">数据来源：全球变化科学研究数据出版系统---按时代先后排序</span>
               </footer>
             </template>
           </div>
@@ -654,18 +654,26 @@ const stepCluster = (direction) => {
 const prevCluster = () => stepCluster(-1)
 const nextCluster = () => stepCluster(1)
 
+const wheelDelta = (event) => {
+  const factor = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1
+  const x = (event.deltaX || 0) * factor
+  const y = (event.deltaY || 0) * factor
+  return Math.abs(y) >= Math.abs(x) ? y : x
+}
+
 const onPortraitWheel = (event) => {
-  const now = Date.now()
-  if (now - lastScrollWheelAt < 450) return
-  const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX
+  const delta = wheelDelta(event)
   if (!delta) return
+  const now = Date.now()
+  if (now - lastScrollWheelAt < 200) return
   lastScrollWheelAt = now
   stepCluster(delta > 0 ? 1 : -1)
 }
 
 const onFilmstripWheel = (event) => {
   if (!filmstripEl.value) return
-  const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX
+  const delta = wheelDelta(event)
+  if (!delta) return
   filmstripEl.value.scrollLeft += delta
 }
 
@@ -673,6 +681,7 @@ const onFilmstripWheel = (event) => {
 const clusterTickerIndex = ref(0)
 const clusterTickerPaused = ref(false)
 let clusterTickerTimer = null
+let lastTickerWheelAt = 0
 
 const stopClusterTicker = () => {
   if (clusterTickerTimer) {
@@ -692,6 +701,16 @@ const startClusterTicker = () => {
 
 const selectClusterCard = (index) => {
   clusterTickerIndex.value = index
+}
+
+const onTickerWheel = (event) => {
+  const delta = wheelDelta(event)
+  if (!delta || !clusterProfiles.value.length) return
+  const now = Date.now()
+  if (now - lastTickerWheelAt < 200) return
+  lastTickerWheelAt = now
+  const count = clusterProfiles.value.length
+  clusterTickerIndex.value = (clusterTickerIndex.value + (delta > 0 ? 1 : -1) + count) % count
 }
 
 watch(clusterProfiles, (list) => {
@@ -750,7 +769,7 @@ const openExpand = (type) => {
     map: '中国古建筑保护单位分布',
     rankBar: '各省保护单位数量',
     clusterReport: '加权 K-Means++ 聚类画像',
-    dynastyTimeline: '各朝代保护单位分布 · 营建脉络'
+    dynastyTimeline: '各朝代保护单位分布---营建脉络'
   }
   expandTitle.value = titles[type] || ''
   expandVisible.value = true
@@ -3021,7 +3040,7 @@ onUnmounted(() => {
 .modal-head .search-clear { color: #8d7a5f; }
 .modal-mask, .chat-mask, .evo-mask { background: rgba(24, 19, 14, 0.7); }
 
-/* ================= 营建脉络 · 山水长卷 ================= */
+/* ================= 营建脉络---山水长卷 ================= */
 .scroll-view {
   flex: 1;
   min-height: 0;

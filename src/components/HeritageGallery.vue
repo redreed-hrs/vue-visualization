@@ -5,10 +5,10 @@
         <header class="hg-head">
           <div class="hg-title">
             国保实景长廊
-            <span>{{ PHOTO_LIST.length }} 帧山河 · 以图为引 · 以数为证</span>
+            <span>{{ PHOTO_LIST.length }} 帧山河---以图为引---以数为证</span>
           </div>
           <div class="hg-head-tools">
-            <span class="hg-count">{{ PHOTO_LIST.length }} 幅 · Wikimedia Commons</span>
+            <span class="hg-count">{{ PHOTO_LIST.length }} 幅---Wikimedia Commons</span>
             <button class="hg-close" type="button" @click="close">✕</button>
           </div>
         </header>
@@ -41,7 +41,7 @@
                   @click="openAt(index)"
                 >
                   <div class="hg-card-photo">
-                    <img :src="photo.src" :alt="`${photo.title} · ${photo.place}`" loading="lazy" />
+                    <img :src="photo.src" :alt="`${photo.title}---${photo.place}`" loading="lazy" />
                     <span class="hg-card-wash"></span>
                     <span class="hg-card-index">{{ String(index + 1).padStart(2, '0') }}</span>
                     <span class="hg-patch" aria-hidden="true">
@@ -69,7 +69,7 @@
           <button class="hg-lb-nav next" type="button" @click="next">›</button>
           <div class="hg-lb-inner">
             <div class="hg-lb-frame">
-              <img :src="activePhoto.src" :alt="`${activePhoto.title} · ${activePhoto.place}`" />
+              <img :src="activePhoto.src" :alt="`${activePhoto.title}---${activePhoto.place}`" />
               <span class="hg-lb-seal" aria-hidden="true">{{ activePhoto.glyph }}</span>
             </div>
             <div class="hg-lb-meta">

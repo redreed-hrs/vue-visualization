@@ -3,7 +3,7 @@
     <div v-if="visible" class="hc-mask" @click.self="close">
       <div class="hc-modal">
         <header class="hc-head">
-          <div class="hc-title">时空名录<span>公元纪年 · 具体文物保点</span></div>
+          <div class="hc-title">时空名录<span>公元纪年---具体文物保点</span></div>
           <div class="hc-actions">
             <button class="hc-btn" type="button" :disabled="loading || !periodPoints.length" @click="refreshNames">换一批</button>
             <button class="hc-close" type="button" @click="close">✕</button>
@@ -13,7 +13,7 @@
         <section class="hc-timeline">
           <div class="hc-year">
             <b>{{ yearText }}</b>
-            <span>{{ currentPeriod }} · 共 {{ periodCount }} 处国保单位</span>
+            <span>{{ currentPeriod }}---共 {{ periodCount }} 处国保单位</span>
           </div>
           <div class="hc-slider-wrap">
             <div class="hc-track">
@@ -75,13 +75,13 @@
                 :src="selectedPhoto.src"
                 :alt="`${selectedPhoto.title} 实景参考`"
               />
-              <span v-if="selectedPhoto" class="hc-detail-credit">实景参考 · {{ selectedPhoto.title }} · {{ selectedPhoto.place }}</span>
+              <span v-if="selectedPhoto" class="hc-detail-credit">实景参考---{{ selectedPhoto.title }}---{{ selectedPhoto.place }}</span>
               <b>{{ selectedWord.name }}</b>
-              <p>{{ selectedWord.period || '—' }} · {{ selectedWord.province || '—' }}</p>
-              <p>{{ selectedWord.type || '—' }}<template v-if="selectedWord.batch"> · {{ selectedWord.batch }}</template></p>
+              <p>{{ selectedWord.period || '—' }}---{{ selectedWord.province || '—' }}</p>
+              <p>{{ selectedWord.type || '—' }}<template v-if="selectedWord.batch">---{{ selectedWord.batch }}</template></p>
             </div>
 
-            <p class="hc-hint">拖动旋转 · 点击名称查看 · 换一批重新抽取</p>
+            <p class="hc-hint">拖动旋转---点击名称查看---换一批重新抽取</p>
           </section>
 
           <aside class="hc-side">

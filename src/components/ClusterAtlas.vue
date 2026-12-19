@@ -4,8 +4,8 @@
       <div class="atlas-modal">
         <header class="atlas-head">
           <div class="atlas-title">
-            加权 K-Means++ · 算法图谱
-            <span>特征加权 · 空间约束 · 簇画像 · 演化</span>
+            加权 K-Means++---算法图谱
+            <span>特征加权---空间约束---簇画像---演化</span>
           </div>
           <div class="atlas-head-tools">
             <span class="atlas-hint">12 维时空特征</span>
@@ -44,7 +44,7 @@
             <div class="atlas-charts">
               <section class="atlas-card">
                 <header class="atlas-card-head">
-                  <h3>特征权重 · 极坐标</h3>
+                  <h3>特征权重---极坐标</h3>
                   <span>权重 %</span>
                 </header>
                 <div ref="weightEl" class="atlas-chart atlas-chart-polar"></div>
@@ -53,7 +53,7 @@
 
               <section class="atlas-card">
                 <header class="atlas-card-head">
-                  <h3>簇规模 · 玫瑰图</h3>
+                  <h3>簇规模---玫瑰图</h3>
                   <span>{{ clusterList.length }} 簇</span>
                 </header>
                 <div ref="roseEl" class="atlas-chart atlas-chart-rose"></div>
@@ -68,7 +68,7 @@
 
               <section class="atlas-card">
                 <header class="atlas-card-head">
-                  <h3>覆盖半径 × 规模 · 气泡</h3>
+                  <h3>覆盖半径 × 规模---气泡</h3>
                   <span>气泡大小 = 世界遗产数</span>
                 </header>
                 <div ref="bubbleEl" class="atlas-chart atlas-chart-bubble"></div>
@@ -79,9 +79,9 @@
             <section class="atlas-evolution">
               <header class="atlas-card-head">
                 <div class="atlas-evo-title">
-                  <h3>跨朝代演化 · 聚集区热力</h3>
+                  <h3>跨朝代演化---聚集区热力</h3>
                   <span v-if="evolution">
-                    k = {{ evolution.k }} · {{ evolution.clusters?.length }} 条演化链 · 按规模取前 8
+                    k = {{ evolution.k }}---{{ evolution.clusters?.length }} 条演化链---按规模取前 8
                   </span>
                 </div>
                 <span class="atlas-evo-legend">浅 → 深：成员数量</span>
@@ -137,14 +137,14 @@ const ATLAS_SHORT_NAMES = {
   '华东-史前遗址': '史前',
   '西南-西南民族建筑': '民族',
   '东北-古遗址': '东北',
-  '华东-江南水乡·2': '江南2',
+  '华东-江南水乡-2': '江南2',
   '华中-古遗址': '古遗址',
   '西南-石窟石刻': '石窟',
   '华南-岭南建筑': '岭南',
-  '华中-中原官式·2': '中原2',
+  '华中-中原官式-2': '中原2',
   '华东-石窟石刻': '石窟2',
   '华北-史前遗址': '史前2',
-  '华北-史前遗址·2': '史前3',
+  '华北-史前遗址-2': '史前3',
   '西北-西北古遗址': '遗址',
   '青藏-高原藏建': '藏建',
   '华北-石窟石刻': '石窟3'
@@ -313,7 +313,7 @@ const renderRoseChart = () => {
     tooltip: {
       ...tooltipStyle,
       trigger: 'item',
-      formatter: (params) => `<b>${params.name}</b><br/>${params.value} 处 · 占比 ${((params.value / total) * 100).toFixed(1)}%`
+      formatter: (params) => `<b>${params.name}</b><br/>${params.value} 处---占比 ${((params.value / total) * 100).toFixed(1)}%`
     },
     title: {
       text: String(total),
@@ -429,7 +429,7 @@ const renderEvolution = () => {
       formatter: (params) => {
         const [x, y, count] = params.value
         const cluster = rows[y]
-        return `<b>${cluster.clusterName}</b><br/>${dynasties[x]} · ${count} 处<br/>${cluster.trend || ''} · ${cluster.span || ''}`
+        return `<b>${cluster.clusterName}</b><br/>${dynasties[x]}---${count} 处<br/>${cluster.trend || ''}---${cluster.span || ''}`
       }
     },
     grid: { left: 108, right: 16, top: 8, bottom: 54 },

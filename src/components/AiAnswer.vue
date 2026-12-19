@@ -38,8 +38,8 @@
     <footer class="answer-foot">
       <span v-if="answer.intro">平台能力速览</span>
       <span v-else>{{ answer.grounded ? '基于平台本地数据生成' : '通用知识回答' }}</span>
-      <span v-if="answer.model && !answer.intro">· {{ modelLabel }}</span>
-      <span v-if="answer.elapsedMs">· {{ (answer.elapsedMs / 1000).toFixed(1) }}s</span>
+      <span v-if="answer.model && !answer.intro">--- {{ modelLabel }}</span>
+      <span v-if="answer.elapsedMs">--- {{ (answer.elapsedMs / 1000).toFixed(1) }}s</span>
     </footer>
   </div>
 </template>
@@ -185,7 +185,7 @@ const modelLabel = computed(() => (props.answer.model === 'local-fallback' ? '�
 }
 
 .section-bullets li::before {
-  content: "·";
+  content: "—";
   position: absolute;
   left: 0;
   color: var(--muted);

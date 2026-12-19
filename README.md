@@ -1,4 +1,4 @@
-# 木览青数 · 前端（vue-visualization）
+# 木览青数---前端（vue-visualization）
 
 基于 Vue 3 + Vite + ECharts / ECharts-GL 的古建筑遗产可视化前端，配套后端 `../yingzaofashi-api`。
 
@@ -11,7 +11,7 @@
 | 中部 | 中国古建筑保护单位 3D 分布图（顶部朝代轴、朝代/聚类切换、审图号左下角） | `/api/heritage/by-period`、`/api/heritage/enhanced-clusters`、`/api/heritage/clusters` |
 | 中下 | 各朝代保护单位分布（20 个时代柱状图） | 本地朝代 JSON |
 | 右上 | 营造 AI 助手（可点击的提问卡片 + 结构化回答） | `POST /api/ai/chat` |
-| 右下 | 聚类画像概览（轮廓系数、DBI；18 张簇卡片纵向自动轮播，选中翻面显示简介，悬停暂停） | `/api/heritage/clusters` |
+| 右下 | 聚类画像概览（轮廓系数、DBI；18 张簇卡片纵向自动轮播，选中翻面显示简介，悬停暂停，滚轮可手动翻看） | `/api/heritage/clusters` |
 | 放大视图 | 财政折线、3D 地图（聚类图例 + 时空演化）、省份柱状图、聚类画像网格 | `/api/heritage/evolution` |
 | 时空名录 | 公元年份时间轴 + 朝代段 + 3D 文保点名称球（拖动旋转、换一批），详情附实景参考 | `/api/heritage/by-period` |
 | 实景长廊 / 聚类画像 | 国风图录版式（竖排题签、矿物竖条、照片设色 + 纸纹 + 笔触字印）；18 簇独立照片的横向长卷 + 卷轴抽开动效 + 滚轮翻卷 + 12 维特征权重 | 本地照片资源 + `/api/heritage/clusters` |

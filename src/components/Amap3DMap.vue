@@ -94,7 +94,7 @@
     <!-- 分省统计（当前朝代） -->
     <aside v-if="provincePanelVisible && !clusterMode && expanded" class="province-panel">
       <header class="pp-head">
-        <span>{{ currentPeriodLabel }} · 分省</span>
+        <span>{{ currentPeriodLabel }}---分省</span>
         <b>{{ provinceTotal }} 处</b>
       </header>
       <button type="button" class="pp-all" :class="{ active: !selectedProvince }" @click="selectProvince('')">全部省份</button>
@@ -120,12 +120,12 @@
       <div v-if="showEvolutionModal" class="evo-mask" @click.self="showEvolutionModal = false">
         <div class="evo-modal">
           <header class="evo-head">
-            <div class="evo-title">时空演化分析<span>逐朝代加权 K-Means++ · β = 3</span></div>
+            <div class="evo-title">时空演化分析<span>逐朝代加权 K-Means++---β = 3</span></div>
             <button class="icon-btn" title="关闭" @click="showEvolutionModal = false">✕</button>
           </header>
           <div class="evo-body">
             <div class="evo-meta">
-              <span v-if="evolution">{{ evolution.dynasties?.length || 0 }} 个朝代 · 目标 k = {{ evolution.k }} · {{ evolution.totalSites }} 处样本</span>
+              <span v-if="evolution">{{ evolution.dynasties?.length || 0 }} 个朝代---目标 k = {{ evolution.k }}---{{ evolution.totalSites }} 处样本</span>
               <span v-if="evolutionLoading" class="evo-loading">演化链计算中…</span>
             </div>
             <div ref="evolutionChartRef" class="evo-chart"></div>
@@ -136,12 +136,12 @@
               <article v-for="chain in evolutionChains" :key="chain.clusterId" class="evo-chain">
                 <div class="chain-main">
                   <span class="chain-name" :title="chain.clusterName">{{ chain.clusterName }}</span>
-                  <span class="chain-meta">{{ chain.span }} · {{ chain.totalSites }} 处 · 迁移 {{ Math.round(chain.migrationKm) }} km</span>
+                  <span class="chain-meta">{{ chain.span }}---{{ chain.totalSites }} 处---迁移 {{ Math.round(chain.migrationKm) }} km</span>
                 </div>
                 <span class="chain-trend" :class="trendClass(chain.trend)">{{ chain.trend }}</span>
               </article>
             </div>
-            <p class="evo-note">按起始时代归档 · 逐朝代聚类后以质心距离（≤ 700 km）匹配演化链</p>
+            <p class="evo-note">按起始时代归档---逐朝代聚类后以质心距离（≤ 700 km）匹配演化链</p>
           </div>
         </div>
       </div>
@@ -295,7 +295,7 @@ const clusterNames = ref([])
 const clusterColorMap = ref({})
 const selectedEvolutionCluster = ref('__ALL__')
 const getClusterColor = (name) => clusterColorMap.value[name] || '#9a8f80'
-const shortCluster = (name) => name.replace(/-/g, '·')
+const shortCluster = (name) => name.replace(/-/g, '---')
 const legendItems = computed(() => Object.entries(clusterColorMap.value))
 const LEGEND_WINDOW = 8
 const legendStart = ref(0)
@@ -647,7 +647,7 @@ const initChart = () => {
         const clusterLine = clusterMode.value && data.clusterName
           ? `<div class="tip-line"><span>聚类</span><b>${data.clusterName}</b></div>`
           : ''
-        const countLabel = clusterMode.value ? '该省总数' : `${currentPeriodLabel.value} · 该省`
+        const countLabel = clusterMode.value ? '该省总数' : `${currentPeriodLabel.value}---该省`
         return `<div class="tip-box"><div class="tip-title">${data.name}</div>
           <div class="tip-line"><span>时代</span><b>${data.period || '—'}</b></div>
           <div class="tip-line"><span>政区</span><b>${data.province || '—'}</b></div>
