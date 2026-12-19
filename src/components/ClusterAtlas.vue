@@ -254,7 +254,15 @@ const renderWeightChart = () => {
       trigger: 'item',
       formatter: (params) => `<b>${params.name}</b><br/>权重 ${params.value}%`
     },
-    polar: { center: ['50%', '53%'], radius: ['18%', '72%'] },
+    title: {
+      text: '12 维',
+      subtext: '特征权重',
+      left: 'center',
+      top: '41%',
+      textStyle: { fontFamily: 'Songti SC, SimSun, serif', fontSize: 22, fontWeight: 600, color: '#3b2a18' },
+      subtextStyle: { color: '#8d7a5f', fontSize: 9.5 }
+    },
+    polar: { center: ['50%', '53%'], radius: ['22%', '73%'] },
     angleAxis: {
       type: 'category',
       data: features.value.map((feature) => feature.name),
@@ -262,7 +270,7 @@ const renderWeightChart = () => {
       boundaryGap: true,
       axisLine: { lineStyle: { color: '#d8c7a8' } },
       axisTick: { show: false },
-      axisLabel: { color: '#6b5b45', fontSize: 9.5, margin: 8, interval: 0 },
+      axisLabel: { color: '#6b5b45', fontSize: 9.5, margin: 11, interval: 0 },
       splitLine: { show: false }
     },
     radiusAxis: {
@@ -271,7 +279,8 @@ const renderWeightChart = () => {
       max: maxValue,
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { color: '#9a876b', fontSize: 8.5, formatter: (value) => `${value}%` },
+      splitNumber: 4,
+      axisLabel: { show: false },
       splitLine: { lineStyle: { color: 'rgba(170, 145, 104, 0.22)' } }
     },
     series: [{
